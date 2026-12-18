@@ -1,6 +1,6 @@
 // Kvar service worker – gör att appen fungerar offline.
 // Höj VERSION varje gång du laddar upp en ny version, så hämtar telefonen den.
-const VERSION = 'kvar-v4';
+const VERSION = 'kvar-v5';
 const FILES = [
   './',
   './index.html',

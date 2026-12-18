@@ -99,7 +99,7 @@ textarea{border:1.5px solid #D6DFEA;border-radius:16px;padding:13px 14px;font-si
 <script>
 'use strict';
 /* ====== Data (byt fritt när ni testar) ====== */
-const APP_VERSION = '0.4';
+const APP_VERSION = '0.4.1';
 const CATS = [
   { id: 'finans', name: 'Finans', color: '#1F4E8C', ink: '#1F4E8C', bg: '#E4ECF7', hint: 'Bank, krypto, aktier', icon: 'wallet' },
   { id: 'minnen', name: 'Minnen', color: '#4C6785', ink: '#3E5672', bg: '#EAEFF5', hint: 'Foton och moln', icon: 'image' },
@@ -168,7 +168,7 @@ const mark = (s, ring = '#15315A', dot = '#3F7FCB') => `<svg width="${s}" height
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ====== Tillstånd (sparas i telefonen) ====== */
-const KEY = 'kvar-state-v2';
+const KEY = 'kvar-state-v3';
 const fresh = () => ({ screen: 'home', filter: 'alla', assetId: null, from: 'home', tab: 'heirs', step: 1, addCats: [], addPicks: [], addHeir: null, assets: [], heirs: [], managerId: null, user: { name: '' }, hideInstall: false, onboarded: false, introStep: 0, setupStep: 1, setupMode: 'onboard', afterSetup: 'home', draftName: '', draftRel: null });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
