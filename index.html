@@ -118,34 +118,34 @@ details.faq.hl{box-shadow:0 0 0 2px var(--accent)}
 <script>
 'use strict';
 /* ====== Data ====== */
-const APP_VERSION = '0.5';
+const APP_VERSION = '0.5.1';
 const CATS = [
   { id: 'finans', name: 'Finans', color: '#1F4E8C', ink: '#1F4E8C', bg: '#E4ECF7', hint: 'Bank, krypto, aktier', icon: 'wallet' },
-  { id: 'minnen', name: 'Minnen', color: '#4C6785', ink: '#3E5672', bg: '#EAEFF5', hint: 'Foton och moln', icon: 'image' },
-  { id: 'spel', name: 'Speltillgångar', color: '#3F7FCB', ink: '#2A62A8', bg: '#E7F1FC', hint: 'Konton och föremål', icon: 'game' },
+  { id: 'minnen', name: 'Minnen', color: '#4C6785', ink: '#3E5672', bg: '#EAEFF5', hint: 'Foton, musik och moln', icon: 'image' },
+  { id: 'spel', name: 'Speltillgångar', color: '#3F7FCB', ink: '#2A62A8', bg: '#E7F1FC', hint: 'Spelplattformar och föremål', icon: 'game' },
   { id: 'sociala', name: 'Sociala medier', color: '#6E9BD3', ink: '#2F5E99', bg: '#EDF4FC', hint: 'Profiler och chattar', icon: 'chat' },
-  { id: 'ovrigt', name: 'Övrigt', color: '#8A9BB0', ink: '#4A5B70', bg: '#EEF1F5', hint: 'Domäner, prenumerationer, annat', icon: 'dots' }
+  { id: 'ovrigt', name: 'Abonnemang och övrigt', color: '#8A9BB0', ink: '#4A5B70', bg: '#EEF1F5', hint: 'Mobil, streaming, domäner, annat', icon: 'dots' }
 ];
 const SUG = {
   finans: ['Kryptoplånbok', 'Bankkonto', 'Aktiedepå', 'PayPal'],
-  minnen: ['Google Foto', 'iCloud', 'Dropbox', 'Gamla mejl'],
-  spel: ['Steam', 'PlayStation', 'Xbox', 'Fortnite'],
+  minnen: ['Google Foto', 'iCloud', 'Spotify', 'Dropbox', 'Gamla mejl'],
+  spel: ['Steam', 'PlayStation', 'Xbox', 'Epic Games', 'Battle.net', 'Nintendo'],
   sociala: ['Instagram', 'Facebook', 'TikTok', 'Snapchat'],
-  ovrigt: ['Lösenordshanterare', 'Domännamn', 'Streamingtjänst', 'Prenumerationer']
+  ovrigt: ['Mobilabonnemang', 'Netflix', 'Andra streamingtjänster', 'Lösenordshanterare', 'Domännamn', 'Övriga prenumerationer']
 };
 const PROMPT = {
   finans: 'Var har du pengar eller värden digitalt?',
-  minnen: 'Var sparar du foton och minnen?',
-  spel: 'Vilka spel har du köpt saker i?',
+  minnen: 'Var sparar du foton, musik och andra minnen?',
+  spel: 'Vilka spelplattformar äger du spel eller föremål på?',
   sociala: 'Vilka sociala medier har du konto på?',
-  ovrigt: 'Har du något annat digitalt som är värt att tänka på?'
+  ovrigt: 'Vilka abonnemang och andra tjänster har du?'
 };
 const WISH = {
   finans: ['Behåll', 'Sälj'],
-  minnen: ['Spara allt', 'Välj ut'],
+  minnen: ['Spara allt', 'Välj ut', 'Dela spellistor'],
   spel: ['Överlåt konto', 'Sälj föremål'],
   sociala: ['Minnesprofil', 'Ladda ner & stäng'],
-  ovrigt: ['Överlåt', 'Säg upp']
+  ovrigt: ['Säg upp', 'Överlåt']
 };
 const RELATIONS = ['Partner', 'Barn', 'Förälder', 'Syskon', 'Vän', 'Annan'];
 const AV = ['#1F4677', '#3F7FCB', '#4C6785', '#2A62A8', '#3E5672', '#2F5E99'];
@@ -175,6 +175,8 @@ const FAQ = [
   { id: 'andra', q: 'Kan jag ändra mig?', a: 'Ja, när som helst. Öppna en tillgång och välj något annat, eller tryck på Granska hela planen på Översikt. Efter de flesta ändringar kan du också trycka på Ångra.' },
   { id: 'radera', q: 'Vad är skillnaden mellan att ärva och att radera?', a: 'Ärva betyder att en närstående tar över eller sparar tillgången. Radera betyder att kontot stängs och innehållet tas bort när planen aktiveras. Det går inte att få tillbaka efteråt, därför ber vi dig bekräfta raderingar när du granskar planen.' },
   { id: 'minnesprofil', q: 'Vad är "minnesprofil" på sociala medier?', a: 'Många sociala medier kan göra om ett konto till en minnesprofil. Profilen finns kvar så att andra kan minnas, men ingen kan logga in och den syns inte som aktiv.' },
+  { id: 'abonnemang', q: 'Vad händer med mina abonnemang, som mobil och Netflix?', a: 'Lägg in dem under Abonnemang och övrigt och välj Säg upp eller Överlåt. Ett dödsfall brukar räcka som skäl för att avsluta abonnemang utan uppsägningstid, men de som är kvar måste själva kontakta företagen och stoppa autogiro. Med Kvar vet de vilka abonnemang som finns.' },
+  { id: 'spel', q: 'Kan mina spel ärvas?', a: 'Det beror på plattformen. Många, till exempel Steam, ser spelen som en personlig licens som inte går att föra över. Föremål och konton kan ändå ha värde, så skriv gärna ett önskemål till den som ska ta hand om dem.' },
   { id: 'senare', q: 'Vad händer med det jag valt "Bestäm senare" på?', a: 'Det finns kvar i din plan under Att bestämma. Ingenting försvinner. Du kan ta dem en i taget när du är redo.' },
   { id: 'sparas', q: 'Var sparas mina uppgifter?', a: 'Bara på den här telefonen, i den här testversionen. Ingenting skickas till någon server.' },
   { id: 'omstart', q: 'Hur börjar jag om?', a: 'Tryck på din profilbild uppe till höger på Översikt och välj Starta om appen. Allt raderas från telefonen och appen börjar om från introduktionen.' }
@@ -562,19 +564,19 @@ function addView() {
   if (st === 3) {
     const picks = addPicksDeco();
     const each = S.addMode === 'each';
-    const heirChoices = S.heirs.concat([{ id: 'later', name: 'Bestäm senare', rel: S.heirs.length ? 'Du väljer för var och en sen' : 'Lägg till närstående först', av: '#EDF1F6' }]);
+    const heirChoices = S.heirs.concat([{ id: 'later', name: 'Bestäm senare', rel: S.heirs.length ? 'Du väljer för var och en sen' : 'Lägg till närstående först', av: '#EDF1F6' }, { id: 'delete', name: 'Radera alla', rel: 'Kontona stängs när planen aktiveras', av: '#FBEDEA' }]);
     body = `
     <h1 class="h1s">Vem ska ta hand om dem?</h1>
-    <p class="lead">Du har valt ${picks.length} ${plural(picks.length)}. Ge alla till samma person, eller välj för var och en.</p>
-    ${S.heirs.length > 1 ? `<div class="seg" role="tablist"><button role="tab" aria-selected="${!each}" class="${each ? '' : 'on'}" data-a="addMode" data-v="one">Samma för alla</button><button role="tab" aria-selected="${each}" class="${each ? 'on' : ''}" data-a="addMode" data-v="each">Välj per tillgång</button></div>` : ''}
+    <p class="lead">Du har valt ${picks.length} ${plural(picks.length)}. Ge alla till samma person, radera dem, eller välj för var och en.</p>
+    ${S.heirs.length >= 1 && picks.length > 1 ? `<div class="seg" role="tablist"><button role="tab" aria-selected="${!each}" class="${each ? '' : 'on'}" data-a="addMode" data-v="one">Samma för alla</button><button role="tab" aria-selected="${each}" class="${each ? 'on' : ''}" data-a="addMode" data-v="each">Välj per tillgång</button></div>` : ''}
     ${each ? picks.map((p) => `
     <div class="card stack g10" style="padding:14px 16px">
       <div class="rowc" style="gap:12px">${assetTile(deco({ name: p.name, cat: p.cat }), 36, 11, 15, false)}<span class="b" style="font-size:15px">${esc(p.name)}</span></div>
-      <div class="rowc g8 wrap">${S.heirs.map((h) => { const on = S.addEach[p.key] === h.id; return `<button class="chip ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="addEach" data-v="${esc(p.key)}§${h.id}">${on ? ic('check', 13, '#fff', 3.4) : ''}${esc(h.name)}</button>`; }).join('')}<button class="chip ${!S.addEach[p.key] ? 'on' : ''}" role="radio" aria-checked="${!S.addEach[p.key]}" data-a="addEach" data-v="${esc(p.key)}§">Senare</button></div>
+      <div class="rowc g8 wrap">${S.heirs.map((h) => { const on = S.addEach[p.key] === h.id; return `<button class="chip ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="addEach" data-v="${esc(p.key)}§${h.id}">${on ? ic('check', 13, '#fff', 3.4) : ''}${esc(h.name)}</button>`; }).join('')}<button class="chip ${S.addEach[p.key] === 'delete' ? 'on' : ''}" role="radio" aria-checked="${S.addEach[p.key] === 'delete'}" data-a="addEach" data-v="${esc(p.key)}§delete" style="${S.addEach[p.key] === 'delete' ? 'background:#B4472F;border-color:#B4472F' : 'color:var(--danger)'}">${S.addEach[p.key] === 'delete' ? ic('check', 13, '#fff', 3.4) : ic('trash', 13, '#9A3A24', 2.2)}Radera</button><button class="chip ${!S.addEach[p.key] ? 'on' : ''}" role="radio" aria-checked="${!S.addEach[p.key]}" data-a="addEach" data-v="${esc(p.key)}§">Senare</button></div>
     </div>`).join('') : heirChoices.map((h) => `
-    <button class="opt ${S.addHeir === h.id ? 'sel' : ''}" role="radio" aria-checked="${S.addHeir === h.id}" data-a="addHeir" data-v="${h.id}">
-      ${h.id === 'later' ? `<span class="tile" style="width:44px;height:44px;border-radius:22px;background:#EDF1F6">${ic('clock', 20, '#55667D')}</span>` : avatar(h)}
-      <span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px">${h.id === 'later' ? h.name : 'Ge alla till ' + esc(h.name)}</span><span class="sub">${esc(h.rel)}</span></span>
+    <button class="opt ${h.id === 'delete' ? 'danger' : ''} ${S.addHeir === h.id ? 'sel' : ''}" role="radio" aria-checked="${S.addHeir === h.id}" data-a="addHeir" data-v="${h.id}">
+      ${h.id === 'later' ? `<span class="tile" style="width:44px;height:44px;border-radius:22px;background:#EDF1F6">${ic('clock', 20, '#55667D')}</span>` : h.id === 'delete' ? `<span class="tile" style="width:44px;height:44px;border-radius:22px;background:var(--dangerBg)">${ic('trash', 20, '#9A3A24')}</span>` : avatar(h)}
+      <span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px;${h.id === 'delete' ? 'color:var(--danger)' : ''}">${h.id === 'later' || h.id === 'delete' ? h.name : 'Ge alla till ' + esc(h.name)}</span><span class="sub">${esc(h.rel)}</span></span>
       <span class="radio" aria-hidden="true"><i></i></span>
     </button>`).join('')}
     <button class="dashed" data-a="editPeople">${ic('plus', 18, '#1F4677', 2.4)} Ny närstående</button>`;
@@ -593,10 +595,10 @@ function addView() {
 }
 function addedFromPicks() {
   const maxId = S.assets.reduce((m, a) => Math.max(m, a.id), 0);
-  const heir = S.addMode === 'one' && S.addHeir && S.addHeir !== 'later' ? S.addHeir : null;
+  const pick = S.addMode === 'one' && S.addHeir && S.addHeir !== 'later' ? S.addHeir : null;
   return addPicksDeco().map((p, i) => {
-    const h = S.addMode === 'each' ? (S.addEach[p.key] || null) : heir;
-    return normAsset({ id: maxId + i + 1, name: p.name, cat: p.cat, action: h ? 'arv' : null, heir: h, value: p.cat === 'finans' ? '[VÄRDE]' : null, isNew: true });
+    const h = S.addMode === 'each' ? (S.addEach[p.key] || null) : pick;
+    return normAsset({ id: maxId + i + 1, name: p.name, cat: p.cat, action: h === 'delete' ? 'radera' : h ? 'arv' : null, heir: h === 'delete' ? null : h, value: p.cat === 'finans' ? '[VÄRDE]' : null, isNew: true });
   });
 }
 function previewAssets() { return S.assets.concat(addedFromPicks()); }
@@ -627,7 +629,12 @@ function reviewBody(list, opt = {}) {
       <div class="rowc" style="gap:12px;padding-bottom:4px"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--warnBg)">${ic('clock', 18, '#7A5212')}</span><span class="stack" style="flex:1"><span class="b" style="font-size:16px">Inte bestämt än</span><span class="small">Det är okej. De finns kvar under Att bestämma.</span></span></div>
       ${later.map(row).join('')}
     </section>` : ''}
-    ${!byHeir.length && !del.length && !later.length ? `<div class="card" style="padding:20px;text-align:center"><span class="sub">Planen är tom än så länge.</span></div>` : ''}`;
+    ${!byHeir.length && !del.length && !later.length ? `<div class="card" style="padding:20px;text-align:center"><span class="sub">Planen är tom än så länge.</span></div>` : ''}
+    <section class="stack g10" style="padding:16px;border-radius:22px;background:var(--tint)">
+      <span class="b rowc" style="gap:8px;color:var(--navy2)">${ic('shield', 18, '#1F4677')} Vad händer sen?</span>
+      ${[['Inget delas nu', 'Planen ligger krypterad. Ingen ser något förrän den aktiveras.'], ['Förvaltaren aktiverar planen', manager() ? esc(manager().name) + ' startar planen efter ett dödsfall, med intyg om dödsfallet.' : 'Din förvaltare startar planen efter ett dödsfall, med intyg om dödsfallet.'], ['Varje person får sitt', 'Arvtagarna får veta vad de har ärvt och läser dina meddelanden. Det du valt att radera stängs.']].map(([t, d], n) => `<div class="rowc" style="gap:12px;align-items:flex-start"><span class="tile" style="width:26px;height:26px;border-radius:13px;background:#fff;color:var(--navy2);font-weight:800;font-size:13px">${n + 1}</span><span class="stack" style="gap:1px"><span class="b" style="font-size:14px;color:var(--ink)">${t}</span><span class="sub">${d}</span></span></div>`).join('')}
+      <button data-a="info" data-v="aktiveras" style="align-self:flex-start;font-size:13px;font-weight:700;color:var(--accent);min-height:40px">Läs mer i Hjälp</button>
+    </section>`;
 }
 function confirmButtons(list) {
   const needAck = list.some((a) => a.action === 'radera');
