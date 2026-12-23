@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kvar</title>
-<meta name="claude:search" content="Kvar är en mobilapp-prototyp för digitalt arv. Man lägger till digitala tillgångar som konton, foton och krypto, väljer vem som ärver dem eller om de ska raderas, och ser behörigheter. Lugn blå design med progressring och steg-för-steg-flöde, installerbar som PWA.">
+<meta name="claude:search" content="Kvar är en mobilapp-prototyp för digitalt arv. Man samlar digitala tillgångar som konton, foton och krypto, väljer vilken närstående som ärver dem eller om de ska raderas, granskar planen och läser svar i en hjälpflik. Lugn blå design med progressring, steg-för-steg-flöde och flerval. Installerbar som PWA.">
 <meta name="description" content="Bestäm vad som ska hända med dina digitala tillgångar.">
 <meta name="theme-color" content="#F4F7FB">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,16 +24,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:left;transition:transform .15s ease,background-color .2s ease,border-color .2s ease}
 button:active{transform:scale(.97)}
-button:focus-visible,textarea:focus{outline:2px solid #3F7FCB;outline-offset:2px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #3F7FCB;outline-offset:2px}
 h1,h2,h3,p{margin:0}
 #app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 16px) 20px 28px;scrollbar-width:none}
 main>div{min-height:100%;display:flex;flex-direction:column}
 main::-webkit-scrollbar,.hscroll::-webkit-scrollbar{display:none}
 .stack{display:flex;flex-direction:column}
-.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}.g18{gap:18px}.g22{gap:22px}
+.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}.g18{gap:18px}.g22{gap:22px}
 .rowc{display:flex;align-items:center}
 .between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
 .card{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(22,35,58,.05)}
 .h1{font-size:28px;font-weight:800;letter-spacing:-.6px}
 .h1s{font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
@@ -49,80 +50,102 @@ main::-webkit-scrollbar,.hscroll::-webkit-scrollbar{display:none}
 .listbtn+.listbtn{border-top:1px solid var(--soft)}
 .pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:10px;white-space:nowrap}
 .primary{background:var(--accent);color:#fff;border-radius:18px;padding:16px;text-align:center;font-weight:700;font-size:16px;min-height:56px;box-shadow:0 10px 24px rgba(43,92,158,.28);width:100%}
+.primary[aria-disabled=true]{background:#AEBBCC;box-shadow:none;cursor:not-allowed}
+.secondary{background:#fff;color:var(--navy2);border:1.5px solid #C9D4E2;border-radius:18px;padding:14px;text-align:center;font-weight:700;font-size:15px;min-height:52px;width:100%}
 .dashed{border:1.5px dashed #B7C6DA;border-radius:18px;padding:15px;font-weight:700;color:var(--navy2);min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .opt{background:#fff;border-radius:20px;padding:15px 16px;display:flex;align-items:center;gap:14px;border:2px solid transparent;min-height:70px;box-shadow:0 1px 2px rgba(22,35,58,.05);width:100%}
-.opt.sel{border-color:var(--accent)}
-.radio{width:22px;height:22px;border-radius:11px;border:2px solid #C4CEDB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.opt.sel{border-color:var(--accent);background:#F5F9FF}
+.radio{width:24px;height:24px;border-radius:12px;border:2px solid #A9B7C9;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .radio i{width:12px;height:12px;border-radius:6px;background:transparent}
 .sel .radio{border-color:var(--accent)}.sel .radio i{background:var(--accent)}
-.opt.danger.sel{border-color:#B4472F}.danger.sel .radio{border-color:#B4472F}.danger.sel .radio i{background:#B4472F}
-.field{border:1.5px solid #D6DFEA;border-radius:16px;padding:14px;font-size:16px;background:#fff;width:100%;min-height:52px}
+.opt.danger.sel{border-color:#B4472F;background:#FFF8F6}.danger.sel .radio{border-color:#B4472F}.danger.sel .radio i{background:#B4472F}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid #A9B7C9;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.box.on{background:var(--accent);border-color:var(--accent)}
+.chip{padding:9px 14px;border-radius:20px;font-size:14px;font-weight:600;background:#fff;border:1.5px solid #C9D4E2;min-height:44px;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.chip.add{border-style:dashed;color:var(--navy2);font-weight:700}
+.field{border:1.5px solid #C9D4E2;border-radius:16px;padding:14px;font-size:16px;background:#fff;width:100%;min-height:52px}
 .field:focus{outline:2px solid #3F7FCB;outline-offset:1px;border-color:transparent}
-.chip{padding:9px 14px;border-radius:20px;font-size:14px;font-weight:600;background:#fff;border:1.5px solid #D6DFEA;min-height:42px;display:flex;align-items:center;gap:6px}
 .seg{display:flex;background:var(--line);border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1;text-align:center;padding:10px 8px;border-radius:11px;font-size:14px;font-weight:700;color:var(--muted);min-height:42px}
+.seg button{flex:1;text-align:center;padding:10px 8px;border-radius:11px;font-size:14px;font-weight:700;color:var(--muted);min-height:44px}
 .seg button.on{background:#fff;color:var(--navy2);box-shadow:0 1px 3px rgba(22,35,58,.12)}
 .bar{height:5px;border-radius:3px;background:var(--soft);overflow:hidden;display:block}
 .bar>span{display:block;height:100%;border-radius:3px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px 8px;scrollbar-width:none}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--tint);color:var(--navy2);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.5;font-weight:500}
+.hint.warn{background:var(--dangerBg);color:#7A2E1C}
+.info{width:44px;height:44px;margin:-10px -10px -10px -6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 nav{background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:6px 6px calc(env(safe-area-inset-bottom) + 8px)}
-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;justify-content:center;text-align:center;color:#7A889B;font-size:11px;font-weight:700}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;justify-content:center;text-align:center;color:#6A7A8E;font-size:11px;font-weight:700}
 nav button.on{color:var(--accent)}
 .fab{width:56px;height:56px;border-radius:28px;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(43,92,158,.35);margin:-18px auto 0}
-.toast{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;z-index:5;background:var(--ink);color:#fff;border-radius:18px;padding:13px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(22,35,58,.22)}
-textarea{border:1.5px solid #D6DFEA;border-radius:16px;padding:13px 14px;font-size:16px;line-height:1.5;background:#fff;resize:none;width:100%}
-.backdrop{position:absolute;inset:0;z-index:8;background:rgba(22,35,58,.45);display:flex;align-items:flex-end;animation:fade .2s ease-out}
-.sheet{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);animation:up .3s cubic-bezier(.2,.8,.2,1)}
-.sheet .row{width:100%;display:flex;align-items:center;gap:14px;padding:12px 4px;min-height:58px;font-weight:700;font-size:15px}
-.sheet .row+.row{border-top:1px solid var(--soft)}
-.danger-btn{background:#B4472F;color:#fff;border-radius:18px;padding:16px;text-align:center;font-weight:700;font-size:16px;min-height:56px;width:100%}
-.ghost{text-align:center;font-weight:700;color:var(--accent);min-height:50px;width:100%}
-@keyframes up{from{transform:translateY(100%)}}
-@keyframes fade{from{opacity:0}}
-.screen{animation:fadeUp .35s ease-out}
-.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
-.aura{transform-origin:32px 32px;animation:breathe 5s ease-in-out infinite}
+.actionbar{background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 24px rgba(22,35,58,.06)}
+.toast{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;z-index:9;background:var(--ink);color:#fff;border-radius:18px;padding:12px 12px 12px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(22,35,58,.22)}
+.toast button{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:13px;padding:9px 13px;border-radius:12px;min-height:40px;white-space:nowrap}
+textarea{border:1.5px solid #C9D4E2;border-radius:16px;padding:13px 14px;font-size:16px;line-height:1.5;background:#fff;resize:none;width:100%}
+details.faq{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(22,35,58,.05)}
+details.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;min-height:56px;font-weight:700;font-size:15px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary svg{transition:transform .2s}
+details.faq[open] summary svg{transform:rotate(90deg)}
+details.faq p{padding:0 16px 16px;font-size:14px;line-height:1.6;color:var(--muted)}
+details.faq.hl{box-shadow:0 0 0 2px var(--accent)}
 .intro{flex:1;display:flex;flex-direction:column;gap:20px;padding-bottom:4px}
-.vis{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px;position:relative}
+.vis{flex:1;display:flex;align-items:center;justify-content:center;min-height:250px;position:relative}
 .halo{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(141,184,238,.55) 0%,rgba(63,127,203,.16) 45%,rgba(244,247,251,0) 70%);animation:halo 5s ease-in-out infinite}
 .dots{display:flex;gap:8px;justify-content:center}.dots i{width:8px;height:8px;border-radius:4px;background:#C4CEDB;transition:width .3s ease,background-color .3s ease}.dots i.on{width:24px;background:var(--accent)}
-.mini{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(22,35,58,.10);padding:14px;width:250px}
+.mini{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(22,35,58,.10);padding:14px;width:260px}
+.backdrop{position:absolute;inset:0;z-index:8;background:rgba(22,35,58,.45);display:flex;align-items:flex-end;animation:fade .2s ease-out}
+.sheet{background:#fff;width:100%;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.sheet .row{width:100%;display:flex;align-items:center;gap:14px;padding:12px 4px;min-height:58px;font-weight:700;font-size:15px}
+.sheet .row+.row{border-top:1px solid var(--soft)}
+.grab{width:40px;height:5px;border-radius:3px;background:#D6DFEA;align-self:center;margin-bottom:6px}
+.danger-btn{background:#B4472F;color:#fff;border-radius:18px;padding:16px;text-align:center;font-weight:700;font-size:16px;min-height:56px;width:100%}
+.ghost{text-align:center;font-weight:700;color:var(--accent);min-height:50px;width:100%}
+.new{font-size:11px;font-weight:800;color:var(--accent);background:var(--tint);padding:2px 7px;border-radius:8px;margin-left:6px}
+.screen{animation:fadeUp .35s ease-out}
+.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes halo{0%,100%{opacity:.6;transform:scale(.95)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
-@keyframes breathe{0%,100%{opacity:.75;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
-@media (prefers-reduced-motion: reduce){.screen,.pop,.aura,.halo,.sheet,.backdrop{animation:none}.bar>span,button{transition:none}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-/* ====== Data (byt fritt när ni testar) ====== */
-const APP_VERSION = '0.4.1';
+/* ====== Data ====== */
+const APP_VERSION = '0.5';
 const CATS = [
   { id: 'finans', name: 'Finans', color: '#1F4E8C', ink: '#1F4E8C', bg: '#E4ECF7', hint: 'Bank, krypto, aktier', icon: 'wallet' },
   { id: 'minnen', name: 'Minnen', color: '#4C6785', ink: '#3E5672', bg: '#EAEFF5', hint: 'Foton och moln', icon: 'image' },
   { id: 'spel', name: 'Speltillgångar', color: '#3F7FCB', ink: '#2A62A8', bg: '#E7F1FC', hint: 'Konton och föremål', icon: 'game' },
-  { id: 'sociala', name: 'Sociala medier', color: '#6E9BD3', ink: '#2F5E99', bg: '#EDF4FC', hint: 'Profiler och chattar', icon: 'chat' }
+  { id: 'sociala', name: 'Sociala medier', color: '#6E9BD3', ink: '#2F5E99', bg: '#EDF4FC', hint: 'Profiler och chattar', icon: 'chat' },
+  { id: 'ovrigt', name: 'Övrigt', color: '#8A9BB0', ink: '#4A5B70', bg: '#EEF1F5', hint: 'Domäner, prenumerationer, annat', icon: 'dots' }
 ];
 const SUG = {
   finans: ['Kryptoplånbok', 'Bankkonto', 'Aktiedepå', 'PayPal'],
   minnen: ['Google Foto', 'iCloud', 'Dropbox', 'Gamla mejl'],
   spel: ['Steam', 'PlayStation', 'Xbox', 'Fortnite'],
-  sociala: ['Instagram', 'Facebook', 'TikTok', 'Snapchat']
+  sociala: ['Instagram', 'Facebook', 'TikTok', 'Snapchat'],
+  ovrigt: ['Lösenordshanterare', 'Domännamn', 'Streamingtjänst', 'Prenumerationer']
 };
 const PROMPT = {
   finans: 'Var har du pengar eller värden digitalt?',
   minnen: 'Var sparar du foton och minnen?',
   spel: 'Vilka spel har du köpt saker i?',
-  sociala: 'Vilka sociala medier har du konto på?'
+  sociala: 'Vilka sociala medier har du konto på?',
+  ovrigt: 'Har du något annat digitalt som är värt att tänka på?'
 };
 const WISH = {
   finans: ['Behåll', 'Sälj'],
   minnen: ['Spara allt', 'Välj ut'],
   spel: ['Överlåt konto', 'Sälj föremål'],
-  sociala: ['Minnesprofil', 'Ladda ner & stäng']
+  sociala: ['Minnesprofil', 'Ladda ner & stäng'],
+  ovrigt: ['Överlåt', 'Säg upp']
 };
 const RELATIONS = ['Partner', 'Barn', 'Förälder', 'Syskon', 'Vän', 'Annan'];
 const AV = ['#1F4677', '#3F7FCB', '#4C6785', '#2A62A8', '#3E5672', '#2F5E99'];
@@ -132,13 +155,29 @@ const DEMO_HEIRS = [
   { id: 'mamma', name: 'Mamma', rel: 'Förälder', av: AV[2] }
 ];
 const DEMO_ASSETS = [
-  { id: 1, name: 'Bitcoin', cat: 'finans', connected: false, action: 'arv', heir: 'jonas', wish: 'Behåll', value: '€109 043', note: '' },
-  { id: 2, name: 'Bankkonto', cat: 'finans', connected: true, action: null, heir: null, wish: null, value: '[DITT SALDO]', note: '' },
-  { id: 3, name: 'Google Foto', cat: 'minnen', connected: true, action: 'arv', heir: 'mamma', wish: 'Spara allt', note: '' },
-  { id: 4, name: 'Steam', cat: 'spel', connected: true, action: 'arv', heir: 'jonas', wish: 'Överlåt konto', note: '' },
-  { id: 5, name: 'Instagram', cat: 'sociala', connected: true, action: 'arv', heir: 'ella', wish: 'Minnesprofil', note: '' },
-  { id: 6, name: 'Facebook', cat: 'sociala', connected: false, action: 'radera', heir: null, wish: null, note: '' },
-  { id: 7, name: 'iCloud', cat: 'minnen', connected: false, action: null, heir: null, wish: null, note: '' }
+  { id: 1, name: 'Bitcoin', cat: 'finans', connected: false, action: 'arv', heir: 'jonas', wish: 'Behåll', value: '€109 043' },
+  { id: 2, name: 'Bankkonto', cat: 'finans', connected: true, action: null, heir: null, wish: null, value: '[DITT SALDO]' },
+  { id: 3, name: 'Google Foto', cat: 'minnen', connected: true, action: 'arv', heir: 'mamma', wish: 'Spara allt' },
+  { id: 4, name: 'Steam', cat: 'spel', connected: true, action: 'arv', heir: 'ella', wish: 'Överlåt konto' },
+  { id: 5, name: 'Instagram', cat: 'sociala', connected: true, action: 'arv', heir: 'ella', wish: 'Minnesprofil' },
+  { id: 6, name: 'Facebook', cat: 'sociala', connected: false, action: 'radera', heir: null, wish: null },
+  { id: 7, name: 'TikTok', cat: 'sociala', connected: false, action: 'arv', heir: 'ella', wish: 'Ladda ner & stäng' },
+  { id: 8, name: 'iCloud', cat: 'minnen', connected: false, action: null, heir: null, wish: null },
+  { id: 9, name: 'Egen hemsida', cat: 'ovrigt', connected: false, action: 'arv', heir: 'jonas', wish: 'Annat', wishOther: 'Låt sidan ligga kvar ett år, sen kan den stängas.' }
+];
+const FAQ = [
+  { id: 'vad', q: 'Vad är Kvar?', a: 'Kvar hjälper dig att bestämma vad som ska hända med ditt digitala liv den dag du inte finns kvar. Du samlar dina konton, foton, spel och pengar, och väljer för var och en om en närstående ska ärva den eller om den ska raderas.' },
+  { id: 'koppla', q: 'Vad betyder "koppla ett konto"? Måste jag göra det nu?', a: 'Att koppla ett konto betyder att Kvar kan visa dina närstående att kontot finns och var det finns. Vi ser aldrig ditt lösenord eller innehåll. Du behöver inte koppla något nu. Välj först allt du har, och koppla i lugn och ro senare. Ett okopplat konto finns ändå med i din plan.' },
+  { id: 'losen', q: 'Ser Kvar mina lösenord eller meddelanden?', a: 'Nej. Kvar sparar bara vilka tillgångar du har och vad du har bestämt. I den här testversionen sparas allt dessutom bara på din egen telefon.' },
+  { id: 'ord', q: 'Vad är skillnaden mellan närstående och arvtagare?', a: 'Närstående är personerna du har lagt till i appen. En närstående blir arvtagare när du har gett hen minst en tillgång.' },
+  { id: 'forvaltare', q: 'Vad är en digital förvaltare och vad kan hen se?', a: 'Förvaltaren är den närstående som aktiverar din plan när det behövs. Hen ser bara det du har gett hen, plus att planen finns. Du kan byta förvaltare när du vill.' },
+  { id: 'aktiveras', q: 'Vad händer när planen aktiveras?', a: 'Förvaltaren startar planen efter ett dödsfall. Då får varje arvtagare veta vad hen har ärvt och dina meddelanden, och de konton du valt att radera stängs. Innan dess delas ingenting.' },
+  { id: 'andra', q: 'Kan jag ändra mig?', a: 'Ja, när som helst. Öppna en tillgång och välj något annat, eller tryck på Granska hela planen på Översikt. Efter de flesta ändringar kan du också trycka på Ångra.' },
+  { id: 'radera', q: 'Vad är skillnaden mellan att ärva och att radera?', a: 'Ärva betyder att en närstående tar över eller sparar tillgången. Radera betyder att kontot stängs och innehållet tas bort när planen aktiveras. Det går inte att få tillbaka efteråt, därför ber vi dig bekräfta raderingar när du granskar planen.' },
+  { id: 'minnesprofil', q: 'Vad är "minnesprofil" på sociala medier?', a: 'Många sociala medier kan göra om ett konto till en minnesprofil. Profilen finns kvar så att andra kan minnas, men ingen kan logga in och den syns inte som aktiv.' },
+  { id: 'senare', q: 'Vad händer med det jag valt "Bestäm senare" på?', a: 'Det finns kvar i din plan under Att bestämma. Ingenting försvinner. Du kan ta dem en i taget när du är redo.' },
+  { id: 'sparas', q: 'Var sparas mina uppgifter?', a: 'Bara på den här telefonen, i den här testversionen. Ingenting skickas till någon server.' },
+  { id: 'omstart', q: 'Hur börjar jag om?', a: 'Tryck på din profilbild uppe till höger på Översikt och välj Starta om appen. Allt raderas från telefonen och appen börjar om från introduktionen.' }
 ];
 
 /* ====== Ikoner ====== */
@@ -156,62 +195,96 @@ const P = {
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  dots: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M17.25 14v6.5M14 17.25h6.5"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   restart: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
   play: '<path d="M7 5l12 7-12 7z"/>',
-  sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'
+  sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 const ic = (n, s = 20, c = 'currentColor', w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const ARC = 'M47.04 26.53A16 16 0 1 1 37.47 16.96';
 const mark = (s, ring = '#15315A', dot = '#3F7FCB') => `<svg width="${s}" height="${s}" viewBox="12 6 46 46" aria-hidden="true"><defs><filter id="mb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path d="${ARC}" fill="none" stroke="#8DB8EE" stroke-width="6" stroke-linecap="round" filter="url(#mb)" opacity=".7"/><path d="${ARC}" fill="none" stroke="${ring}" stroke-width="5" stroke-linecap="round"/><circle cx="48.4" cy="15.6" r="5.5" fill="#8DB8EE" filter="url(#mb)" opacity=".8"/><circle cx="48.4" cy="15.6" r="4.2" fill="${dot}"/></svg>`;
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
 
 /* ====== Tillstånd (sparas i telefonen) ====== */
-const KEY = 'kvar-state-v3';
-const fresh = () => ({ screen: 'home', filter: 'alla', assetId: null, from: 'home', tab: 'heirs', step: 1, addCats: [], addPicks: [], addHeir: null, assets: [], heirs: [], managerId: null, user: { name: '' }, hideInstall: false, onboarded: false, introStep: 0, setupStep: 1, setupMode: 'onboard', afterSetup: 'home', draftName: '', draftRel: null });
+const KEY = 'kvar-state-v4', OLD_KEY = 'kvar-state-v3';
+const PERSIST = ['screen', 'filter', 'tab', 'assets', 'heirs', 'managerId', 'user', 'hideInstall', 'onboarded', 'customSug', 'reviewedAt'];
+const fresh = () => ({
+  screen: 'home', filter: 'alla', assetId: null, from: 'home', tab: 'people',
+  step: 1, addCats: [], addPicks: [], addMode: 'one', addHeir: null, addEach: {}, addOther: null, addOtherText: '',
+  assets: [], heirs: [], managerId: null, user: { name: '' }, customSug: {}, reviewedAt: null,
+  hideInstall: false, onboarded: false, introStep: 0, setupStep: 1, setupMode: 'onboard', afterSetup: 'home',
+  draftName: '', draftRel: null, draftRelOther: '', justAdded: null, editReturn: 'heirs',
+  select: false, selected: [], sheet: null, sheetArg: null, sheetSel: [], customName: '', customCat: null,
+  reviewFrom: 'home', reviewAck: false, helpQ: '', helpOpen: null, helpFrom: null
+});
+const normAsset = (a) => Object.assign({ connected: false, action: null, heir: null, wish: null, wishOther: '', value: null, note: '' }, a);
 let S;
-try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
-S.screen = ['add', 'intro', 'setup'].includes(S.screen) ? 'home' : S.screen;
-if (!S.onboarded) { S.screen = 'intro'; S.introStep = 0; }
-let focusPname = false, resetArmed = false, toast = '', toastTimer = null, lastKey = '', installEvent = null;
-const save = () => { try { const { screen, filter, tab, assets, heirs, managerId, user, hideInstall, onboarded } = S; localStorage.setItem(KEY, JSON.stringify({ screen: ['asset', 'intro', 'setup', 'add'].includes(screen) ? 'home' : screen, filter, tab, assets, heirs, managerId, user, hideInstall, onboarded })); } catch (e) {} };
+(function load() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!saved) {
+    try { const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null'); if (old) { saved = old; if (saved.tab === 'heirs') saved.tab = 'people'; } } catch (e) {}
+  }
+  S = Object.assign(fresh(), saved || {});
+  S.assets = (S.assets || []).map(normAsset);
+  S.heirs = S.heirs || [];
+  S.user = S.user || { name: '' };
+  if (['add', 'intro', 'setup', 'asset', 'review'].includes(S.screen)) S.screen = 'home';
+  if (S.tab === 'heirs') S.tab = 'people';
+  if (!S.onboarded) { S.screen = 'intro'; S.introStep = 0; }
+})();
+let lastSheet = null, toast = null, toastTimer = null, lastKey = '', installEvent = null, focusId = null, resetArmed = false;
+const save = () => { try { const o = {}; PERSIST.forEach((k) => { o[k] = S[k]; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
 const set = (patch) => { Object.assign(S, patch); save(); render(); };
-const showToast = (msg, ms = 2600) => { toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast = ''; render(); }, ms); };
+const snap = () => clone({ assets: S.assets, heirs: S.heirs, managerId: S.managerId });
+const showToast = (msg, undo = null, ms) => { toast = { msg, undo }; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast = null; render(); }, ms || (undo ? 6000 : 2800)); };
 
-const catOf = (id) => CATS.find((c) => c.id === id);
+const catOf = (id) => CATS.find((c) => c.id === id) || CATS[4];
 const heirOf = (id) => S.heirs.find((h) => h.id === id);
 const manager = () => S.managerId ? heirOf(S.managerId) : null;
 const firstName = () => (S.user.name || '').trim().split(/\s+/)[0] || '';
 const isDone = (a) => a.action === 'radera' || (a.action === 'arv' && !!a.heir && !!heirOf(a.heir));
 const plural = (n) => n === 1 ? 'tillgång' : 'tillgångar';
 const toggle = (arr, v) => arr.includes(v) ? arr.filter((x) => x !== v) : arr.concat([v]);
+const sugFor = (cat) => SUG[cat].concat((S.customSug[cat] || []).filter((n) => !SUG[cat].includes(n)));
 const deco = (a) => {
   const c = catOf(a.cat), h = a.heir ? heirOf(a.heir) : null, done = isDone(a);
-  const label = a.action === 'radera' ? 'Raderas' : a.action === 'arv' ? (h ? 'Ärvs av ' + h.name : 'Välj arvtagare') : 'Ej bestämd';
+  const label = a.action === 'radera' ? 'Raderas' : a.action === 'arv' ? (h ? 'Ärvs av ' + h.name : 'Välj person') : 'Att bestämma';
   return Object.assign({}, a, { c, h, done, label,
     pillBg: done ? (a.action === 'radera' ? 'var(--dangerBg)' : 'var(--tint)') : 'var(--warnBg)',
     pillFg: done ? (a.action === 'radera' ? 'var(--danger)' : 'var(--navy2)') : 'var(--warn)' });
 };
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const today = () => { const d = new Date(); return d.getDate() + ' ' + ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][d.getMonth()]; };
 
-/* ====== Komponenter ====== */
-const assetTile = (a, s = 44, r = 13, fs = 18, dot = true) => `<span class="tile" style="position:relative;width:${s}px;height:${s}px;border-radius:${r}px;background:${a.c.ink};color:#fff;font-weight:800;font-size:${fs}px">${esc(a.name.charAt(0))}${dot ? `<span aria-hidden="true" style="position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:6px;border:2.5px solid #fff;background:${a.connected ? '#3F9D6B' : '#C4CEDB'}"></span>` : ''}</span>`;
+/* ====== Byggstenar ====== */
+const assetTile = (a, s = 44, r = 13, fs = 18, dot = true) => `<span class="tile" style="position:relative;width:${s}px;height:${s}px;border-radius:${r}px;background:${a.c.ink};color:#fff;font-weight:800;font-size:${fs}px">${esc(a.name.charAt(0).toUpperCase())}${dot ? `<span aria-hidden="true" style="position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:6px;border:2.5px solid #fff;background:${a.connected ? '#3F9D6B' : '#C4CEDB'}"></span>` : ''}</span>`;
 const catTile = (c, s = 42, r = 13, is = 20) => `<span class="tile" style="width:${s}px;height:${s}px;border-radius:${r}px;background:${c.bg}">${ic(c.icon, is, c.ink)}</span>`;
-const avatar = (h, s = 44, fs = 17) => `<span class="tile" style="width:${s}px;height:${s}px;border-radius:${s / 2}px;background:${h.av};color:#fff;font-weight:800;font-size:${fs}px">${esc(h.name.charAt(0))}</span>`;
-const backBtn = (label = 'Tillbaka') => `<button class="round tile" data-a="back" aria-label="${label}">${ic('chevL', 20, '#16233A', 2.4)}</button>`;
+const avatar = (h, s = 44, fs = 17) => `<span class="tile" aria-hidden="true" style="width:${s}px;height:${s}px;border-radius:${s / 2}px;background:${h.av};color:#fff;font-weight:800;font-size:${fs}px">${esc(h.name.charAt(0).toUpperCase())}</span>`;
+const backBtn = (label = 'Tillbaka', a = 'back') => `<button class="round tile" data-a="${a}" aria-label="${label}">${ic('chevL', 20, '#16233A', 2.4)}</button>`;
+const infoBtn = (id, label) => `<button class="info" data-a="info" data-v="${id}" aria-label="Förklaring: ${esc(label)}">${ic('info', 18, '#2B5C9E', 2)}</button>`;
+const box = (on) => `<span class="box ${on ? 'on' : ''}" aria-hidden="true">${on ? ic('check', 15, '#fff', 3.4) : ''}</span>`;
+const primary = (a, label, ok = true, v = '', id = '') => `<button class="primary" ${id ? `id="${id}"` : ''} data-a="${a}" data-v="${v}" ${ok ? '' : 'aria-disabled="true"'}>${label}</button>`;
 
-/* ====== Skärmar ====== */
+/* ====== Introduktion ====== */
 const SLIDES = [
-  { title: 'Välkommen till Kvar', text: 'En lugn plats att bestämma vad som ska hända med ditt digitala liv den dag du inte finns kvar. Det tar några minuter, och du kan ändra allt när du vill.',
+  { title: 'Välkommen till Kvar', text: 'Här bestämmer du vad som ska hända med ditt digitala liv den dag du inte finns kvar: konton, foton, spel och pengar. Det tar några minuter, och du kan ändra allt när du vill.',
     vis: () => `<div class="halo" aria-hidden="true"></div><img src="icons/icon-512.png" alt="" width="148" height="148" style="position:relative;border-radius:36px;box-shadow:0 0 40px rgba(141,184,238,.55),0 20px 40px rgba(14,34,68,.3)">` },
-  { title: '1. Samla dina tillgångar', text: 'Konton, foton, spel och pengar. Kvar föreslår vanliga tjänster, så du behöver bara trycka på det du känner igen.',
-    vis: () => `<div class="mini stack g12"><div class="rowc" style="gap:10px">${catTile(CATS[3], 32, 10, 17)}<span class="b" style="font-size:14px">Vilka sociala medier har du?</span></div><div class="rowc" style="gap:6px;flex-wrap:wrap">${[['Instagram', 1], ['Facebook', 0], ['TikTok', 1], ['Snapchat', 0]].map(([n, on]) => `<span class="chip" style="font-size:13px;min-height:34px;padding:6px 11px;${on ? 'background:#2F5E99;border-color:#2F5E99;color:#fff' : ''}">${on ? ic('check', 12, '#fff', 3.4) : ''}${n}</span>`).join('')}</div></div>` },
-  { title: '2. Bestäm för var och en', text: 'Ska tillgången ärvas av någon eller raderas för alltid? Du kan också lämna ett personligt meddelande till den som ärver.',
-    vis: () => `<div class="stack g10" style="width:260px"><div class="mini rowc" style="gap:12px;border:2px solid var(--accent)"><span class="tile" style="width:36px;height:36px;border-radius:11px;background:var(--tint)">${ic('heart', 18, '#1F4677')}</span><span class="b" style="flex:1;font-size:14px">Efterlämna till någon</span><span class="radio" style="border-color:var(--accent)"><i style="background:var(--accent)"></i></span></div><div class="mini rowc" style="gap:12px"><span class="tile" style="width:36px;height:36px;border-radius:11px;background:var(--dangerBg)">${ic('trash', 18, '#9A3A24')}</span><span class="b" style="flex:1;font-size:14px">Radera för alltid</span><span class="radio"><i></i></span></div></div>` },
-  { title: '3. Välj vem som får vad', text: 'Lägg till dina närstående och välj en förvaltare som aktiverar planen. Inget delas innan dess. Först får du berätta lite om dig själv.',
-    vis: () => `<div class="mini stack g12"><div class="rowc" style="gap:8px">${[['A', AV[0]], ['B', AV[1]], ['C', AV[2]]].map(([n, av]) => avatar({ name: n, av }, 40, 15)).join('')}<span class="sub" style="margin-left:4px">Dina närstående</span></div><div class="rowc" style="gap:8px;background:var(--tint);border-radius:12px;padding:10px;font-size:12px;font-weight:600;color:var(--navy2)">${ic('lock', 14, '#1F4677')}Krypterat tills planen aktiveras</div></div>` }
+  { title: 'Så går det till', text: 'Tre lugna steg. Du kan pausa var som helst och fortsätta senare.',
+    vis: () => `<div class="stack g10" style="width:270px">${[['list', 'Välj det du har', 'Tryck på det du känner igen'], ['heart', 'Bestäm för var och en', 'Ärva eller radera'], ['users', 'Välj vem som får vad', 'Och vem som är förvaltare']].map(([i, t, s], n) => `<div class="mini rowc" style="gap:12px;width:100%"><span class="tile" style="width:36px;height:36px;border-radius:11px;background:var(--tint);color:var(--navy2);font-weight:800">${n + 1}</span><span class="stack" style="gap:1px"><span class="b" style="font-size:14px">${t}</span><span class="small">${s}</span></span></div>`).join('')}</div>` },
+  { title: 'Koppla konton när du vill', text: 'Att koppla ett konto betyder att Kvar kan visa dina närstående att kontot finns och var. Vi ser aldrig ditt lösenord eller innehåll. Välj först allt du har, och koppla i lugn och ro senare.',
+    vis: () => `<div class="mini stack g10"><div class="rowc" style="gap:12px">${assetTile(deco({ name: 'Instagram', cat: 'sociala', connected: false }), 40, 12, 16)}<span class="stack" style="flex:1;gap:1px"><span class="b" style="font-size:14px">Instagram</span><span class="small">Inte kopplat än</span></span></div><div class="rowc" style="gap:12px">${assetTile(deco({ name: 'Steam', cat: 'spel', connected: true }), 40, 12, 16)}<span class="stack" style="flex:1;gap:1px"><span class="b" style="font-size:14px">Steam</span><span class="small" style="color:#2F7A55">Kopplat</span></span></div><div class="hint" style="padding:9px 11px;font-size:12px">${ic('clock', 14, '#1F4677')}<span>Båda finns med i planen. Koppla när det passar.</span></div></div>` },
+  { title: 'Tryggt och privat', text: 'Inget delas förrän din förvaltare aktiverar planen. Varje person ser bara det du gett hen. Innan du sparar får du granska allt.',
+    vis: () => `<div class="mini stack g12"><div class="rowc" style="gap:8px">${[['A', AV[0]], ['B', AV[1]], ['C', AV[2]]].map(([n, av]) => avatar({ name: n, av }, 40, 15)).join('')}<span class="sub" style="margin-left:4px">Dina närstående</span></div><div class="hint" style="padding:10px;font-size:12px;font-weight:600">${ic('lock', 14, '#1F4677')}<span>Krypterat tills planen aktiveras</span></div></div>` }
 ];
 function introView() {
   const i = S.introStep, sl = SLIDES[i], last = i === SLIDES.length - 1;
@@ -221,14 +294,18 @@ function introView() {
     <div class="vis">${sl.vis()}</div>
     <div class="stack g12" style="text-align:center;align-items:center">
       <h1 class="h1s" style="max-width:320px">${sl.title}</h1>
-      <p class="lead" style="max-width:330px">${sl.text}</p>
+      <p class="lead" style="max-width:340px">${sl.text}</p>
     </div>
-    <div class="dots" aria-label="Steg ${i + 1} av ${SLIDES.length}" role="img">${SLIDES.map((_, n) => `<i class="${n === i ? 'on' : ''}"></i>`).join('')}</div>
-    ${last ? `<div class="stack g10"><button class="primary" data-a="introStart">Lägg till mina första tillgångar</button><button data-a="introDone" style="text-align:center;font-weight:700;color:var(--accent);min-height:48px">Titta runt först</button></div>`
+    <div class="dots" aria-label="Bild ${i + 1} av ${SLIDES.length}" role="img">${SLIDES.map((_, n) => `<i class="${n === i ? 'on' : ''}"></i>`).join('')}</div>
+    ${last ? `<div class="stack g10"><button class="primary" data-a="introStart">Kom igång</button><button class="secondary" data-a="introDone">Titta runt först</button></div>`
       : `<button class="primary" data-a="introNext">Nästa</button>`}
   </div>`;
 }
 
+/* ====== Om dig ====== */
+function personFormValid() { return !!S.draftName.trim() && !!S.draftRel && (S.draftRel !== 'Annan' || !!S.draftRelOther.trim()); }
+function personBtnLabel() { const n = S.draftName.trim(); return n ? `Spara ${esc(n)} som närstående` : 'Spara person'; }
+function personMissing() { if (!S.draftName.trim()) return 'Skriv ett namn'; if (!S.draftRel) return 'Välj en relation'; if (S.draftRel === 'Annan' && !S.draftRelOther.trim()) return 'Skriv vilken relation'; return ''; }
 function setupView() {
   const st = S.setupStep, edit = S.setupMode === 'edit';
   let body = '', can = true, btn = 'Fortsätt', alt = '';
@@ -238,38 +315,42 @@ function setupView() {
       <h1 class="h1s">Vad heter du?</h1>
       <p class="lead">Vi använder ditt namn för att göra appen personlig och för att dina närstående ska veta att planen är din.</p>
       <label for="fname" class="h3" style="margin-top:6px">Ditt namn</label>
-      <input id="fname" class="field" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Förnamn och efternamn" value="${esc(S.user.name)}">
+      <input id="fname" class="field" data-bind="user.name" data-live="nameBtn" data-enter="setupNext" autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder="Förnamn och efternamn" value="${esc(S.user.name)}">
       <p class="small rowc" style="gap:6px">${ic('lock', 13, '#55667D')} Sparas bara på din telefon.</p>`;
   }
   if (st === 2) {
-    can = S.heirs.length > 0 || edit;
+    can = S.heirs.length > 0 || edit || personFormValid();
     btn = edit ? 'Klar' : 'Fortsätt';
-    if (!edit) alt = `<button data-a="setupSkipPeople" style="text-align:center;font-weight:700;color:var(--accent);min-height:48px">Gör det senare</button>`;
+    if (!edit) alt = `<button class="secondary" data-a="setupSkipPeople">Gör det senare</button>`;
+    const has = S.heirs.length > 0;
     body = `
-      <h1 class="h1s">Vem står dig nära?</h1>
-      <p class="lead">Lägg till de personer som ska kunna ärva dina tillgångar. Du kan alltid lägga till fler senare.</p>
-      ${S.heirs.length ? `<div class="card" style="padding:4px 0">${S.heirs.map((h) => `
-        <div class="listbtn" style="min-height:62px;padding:10px 12px 10px 16px">${avatar(h, 40, 15)}<span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:15px">${esc(h.name)}</span><span class="small">${esc(h.rel)}${S.managerId === h.id ? ' · Förvaltare' : ''}</span></span><button data-a="removePerson" data-v="${h.id}" aria-label="Ta bort ${esc(h.name)}" class="tile" style="width:44px;height:44px">${ic('x', 18, '#7A889B', 2.2)}</button></div>`).join('')}</div>` : ''}
+      <h1 class="h1s">${has ? 'Vill du lägga till fler?' : 'Vem står dig nära?'}</h1>
+      <p class="lead">${has ? 'Lägg till fler, eller tryck på ' + (edit ? 'Klar' : 'Fortsätt') + ' när alla är med.' : 'Lägg till de personer som ska kunna ärva dina tillgångar, en i taget. Du kan alltid lägga till fler senare.'}</p>
+      ${has ? `<div class="card" style="padding:4px 0" aria-label="Dina närstående">${S.heirs.map((h) => `
+        <div class="listbtn" style="min-height:62px;padding:10px 6px 10px 16px">${avatar(h, 40, 15)}<span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:15px">${esc(h.name)}${S.justAdded === h.id ? `<span class="new pop">✓ Tillagd</span>` : ''}</span><span class="small">${esc(h.rel)}${S.managerId === h.id ? ' · Förvaltare' : ''}</span></span><button data-a="removePerson" data-v="${h.id}" aria-label="Ta bort ${esc(h.name)}" class="tile" style="width:44px;height:44px">${ic('x', 18, '#6A7A8E', 2.2)}</button></div>`).join('')}</div>` : ''}
       <div class="card stack g12" style="padding:16px">
-        <label for="pname" class="h3">${S.heirs.length ? 'Lägg till en person till' : 'Lägg till en person'}</label>
-        <input id="pname" class="field" autocomplete="off" autocapitalize="words" placeholder="Namn" value="${esc(S.draftName)}">
-        <span class="small b" style="color:var(--ink)">Relation</span>
-        <div class="rowc" style="gap:8px;flex-wrap:wrap">${RELATIONS.map((rel) => { const on = S.draftRel === rel; return `<button class="chip" data-a="draftRel" data-v="${rel}" style="min-height:40px;${on ? 'background:var(--navy2);border-color:var(--navy2);color:#fff' : ''}">${on ? ic('check', 12, '#fff', 3.4) : ''}${rel}</button>`; }).join('')}</div>
-        <button id="addPersonBtn" data-a="addPerson" class="rowc" style="justify-content:center;gap:8px;background:var(--tint);color:var(--navy2);font-weight:700;border-radius:14px;min-height:48px;opacity:${S.draftName.trim() && S.draftRel ? 1 : .45}">${ic('plus', 18, '#1F4677', 2.4)} Lägg till</button>
+        <span class="h3">${has ? 'Ny person' : 'Person 1'}</span>
+        <label for="pname" class="small b" style="color:var(--ink)">Namn</label>
+        <input id="pname" class="field" data-bind="draftName" data-live="personBtn" data-enter="addPerson" autocomplete="off" autocapitalize="words" placeholder="T.ex. Ella" value="${esc(S.draftName)}" style="margin-top:-6px">
+        <span class="small b" style="color:var(--ink)" id="rel-l">Relation</span>
+        <div class="rowc g8 wrap" role="radiogroup" aria-labelledby="rel-l">${RELATIONS.map((rel) => { const on = S.draftRel === rel; return `<button class="chip ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="draftRel" data-v="${rel}">${on ? ic('check', 13, '#fff', 3.4) : ''}${rel === 'Annan' ? 'Annan…' : rel}</button>`; }).join('')}</div>
+        ${S.draftRel === 'Annan' ? `<label for="prel" class="small b" style="color:var(--ink)">Vilken relation?</label><input id="prel" class="field" data-bind="draftRelOther" data-live="personBtn" data-enter="addPerson" placeholder="T.ex. Gudmor eller granne" value="${esc(S.draftRelOther)}" style="margin-top:-6px">` : ''}
+        <button id="addPersonBtn" data-a="addPerson" class="rowc" style="justify-content:center;gap:8px;background:${personFormValid() ? 'var(--navy2)' : 'var(--soft)'};color:${personFormValid() ? '#fff' : '#6A7A8E'};font-weight:700;border-radius:14px;min-height:50px" ${personFormValid() ? '' : 'aria-disabled="true"'}>${ic('check', 18, 'currentColor', 2.6)} <span id="addPersonLbl">${personBtnLabel()}</span></button>
+        <p class="small" id="personMissing" style="text-align:center;margin-top:-4px;min-height:16px">${personMissing()}</p>
       </div>`;
   }
   if (st === 3) {
     can = !!S.managerId;
     btn = edit ? 'Spara' : 'Klar';
     body = `
-      <h1 class="h1s">Vem ska vara din förvaltare?</h1>
+      <div class="rowc between"><h1 class="h1s">Vem ska vara din förvaltare?</h1>${infoBtn('forvaltare', 'Förvaltare')}</div>
       <p class="lead">Förvaltaren aktiverar din plan när det behövs. Hen ser bara det du har gett hen. Välj någon du litar på.</p>
       ${S.heirs.map((h) => `
-      <button class="opt ${S.managerId === h.id ? 'sel' : ''}" data-a="pickManager" data-v="${h.id}">
+      <button class="opt ${S.managerId === h.id ? 'sel' : ''}" role="radio" aria-checked="${S.managerId === h.id}" data-a="pickManager" data-v="${h.id}">
         ${avatar(h)}<span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px">${esc(h.name)}</span><span class="sub">${esc(h.rel)}</span></span><span class="radio" aria-hidden="true"><i></i></span>
       </button>`).join('')}`;
   }
-  const steps = edit ? 0 : 3;
+  const steps = !edit;
   return `
   <div class="stack g18" style="flex:1">
     <div class="stack g14">
@@ -278,16 +359,17 @@ function setupView() {
     </div>
     <div class="stack g12">${body}</div>
     <div style="flex:1"></div>
-    <div class="stack g8"><button id="setupNext" class="primary" data-a="setupNext" style="opacity:${can ? 1 : .4}">${btn}</button>${alt}</div>
+    <div class="stack g10">${primary('setupNext', btn, can, '', 'setupNext')}${alt}</div>
   </div>`;
 }
 
+/* ====== Översikt ====== */
 function homeView(all) {
   const total = all.length, done = all.filter((a) => a.done).length, pending = all.filter((a) => !a.done);
   const pct = total ? Math.round(done / total * 100) : 0;
   const dash = (2 * Math.PI * 39 * pct / 100).toFixed(1);
   const next = pending[0];
-  const msg = !total ? 'Börja med att lägga till det du har. Vi hjälper dig att minnas.' : pct === 100 ? 'Dina nära vet vad du vill. Du kan alltid ändra.' : pending.length === 1 ? 'En sak kvar att bestämma.' : pending.length + ' saker kvar. Ta en i taget, i din takt.';
+  const msg = !total ? 'Börja med att välja det du har. Du kopplar konton senare.' : pct === 100 ? 'Allt har ett beslut. Granska planen och spara den.' : pending.length === 1 ? 'En sak kvar att bestämma.' : pending.length + ' saker kvar. Ta en i taget, i din takt.';
   const showInstall = !isStandalone() && !S.hideInstall;
   return `
   <div class="stack g22">
@@ -296,81 +378,104 @@ function homeView(all) {
         <p class="rowc" style="gap:7px;font-size:14px;font-weight:800;color:var(--navy);letter-spacing:-.2px">${mark(20)}Kvar</p>
         <h1 class="h1" style="margin-top:2px">Hej ${esc(firstName())}</h1>
       </div>
-      <button data-a="sheet" aria-label="Meny och starta om" class="tile" style="width:46px;height:46px;border-radius:23px;background:var(--navy2);color:#fff;font-weight:700;font-size:17px;box-shadow:0 0 0 3px #fff,0 0 0 4px #D6DFEA">${esc(firstName().charAt(0).toUpperCase())}</button>
+      <button data-a="sheet" data-v="menu" aria-label="Meny och starta om" class="tile" style="width:46px;height:46px;border-radius:23px;background:var(--navy2);color:#fff;font-weight:700;font-size:17px;box-shadow:0 0 0 3px #fff,0 0 0 4px #D6DFEA">${esc(firstName().charAt(0).toUpperCase())}</button>
     </header>
     ${showInstall ? `
     <div class="card rowc" style="padding:14px;gap:12px">
       <img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:11px">
       <div class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:14px">Lägg Kvar på hemskärmen</span><span class="small" style="line-height:1.4">${isIOS() ? `Tryck på ${ic('share', 13, '#55667D', 2.2)} Dela och välj <b>Lägg till på hemskärmen</b>.` : installEvent ? 'Installera som en app på telefonen.' : 'Öppna webbläsarens meny och välj <b>Lägg till på startskärmen</b>.'}</span></div>
-      ${installEvent ? `<button data-a="install" style="background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:9px 12px;border-radius:12px">Installera</button>` : ''}
-      <button data-a="hideInstall" aria-label="Dölj" class="tile" style="width:32px;height:32px">${ic('x', 16, '#7A889B', 2.2)}</button>
+      ${installEvent ? `<button data-a="install" style="background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:9px 12px;border-radius:12px;min-height:40px">Installera</button>` : ''}
+      <button data-a="hideInstall" aria-label="Dölj tipset" class="tile" style="width:44px;height:44px;margin:-8px">${ic('x', 16, '#6A7A8E', 2.2)}</button>
     </div>` : ''}
     <section class="stack g18" style="background:var(--navy);color:#fff;border-radius:26px;padding:22px;box-shadow:0 16px 36px rgba(21,49,90,.22)">
       <div class="rowc" style="gap:18px">
         <div style="position:relative;width:92px;height:92px;flex-shrink:0">
           <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="39" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9"/><circle cx="46" cy="46" r="39" fill="none" stroke="#8DB8EE" stroke-width="9" stroke-linecap="round" stroke-dasharray="${dash} 999" opacity="${pct ? 1 : 0}" transform="rotate(-90 46 46)"/></svg>
-          <div class="stack" style="position:absolute;inset:0;align-items:center;justify-content:center"><span style="font-size:22px;font-weight:800;line-height:1">${pct}%</span><span style="font-size:11px;color:#C9DAF0;margin-top:3px">klar</span></div>
+          <div class="stack" style="position:absolute;inset:0;align-items:center;justify-content:center"><span style="font-size:22px;font-weight:800;line-height:1">${pct}%</span><span style="font-size:11px;color:#C9DAF0;margin-top:3px">bestämt</span></div>
         </div>
         <div class="stack g8"><h2 style="font-size:18px;font-weight:800;line-height:1.25">${!total ? 'Din plan är tom' : pct === 100 ? 'Allt har en plan' : 'Din plan tar form'}</h2><p style="font-size:13px;color:#C9DAF0;line-height:1.5">${msg}</p></div>
       </div>
-      <button data-a="${!total ? 'add' : next ? 'open' : 'access'}" data-v="${next ? next.id : ''}" class="rowc between" style="background:#fff;color:var(--navy);border-radius:16px;padding:14px 16px;font-weight:700;font-size:15px;min-height:52px"><span>${!total ? 'Lägg till dina tillgångar' : next ? 'Fortsätt med ' + esc(next.name) : 'Granska vem som får vad'}</span>${ic('chevR', 18, '#15315A', 2.4)}</button>
+      <button data-a="${!total ? 'add' : next ? 'open' : 'review'}" data-v="${next ? next.id : 'home'}" class="rowc between" style="background:#fff;color:var(--navy);border-radius:16px;padding:14px 16px;font-weight:700;font-size:15px;min-height:52px"><span>${!total ? 'Välj det du har' : next ? 'Fortsätt med ' + esc(next.name) : 'Granska hela planen'}</span>${ic('chevR', 18, '#15315A', 2.4)}</button>
+      ${total ? `<button data-a="review" data-v="home" class="rowc" style="gap:8px;font-size:13px;font-weight:700;color:#fff;min-height:40px;justify-content:center;border:1.5px solid rgba(255,255,255,.3);border-radius:14px">${ic('list', 16, '#fff', 2.2)} Granska hela planen${S.reviewedAt ? ` <span style="font-weight:500;color:#C9DAF0">· senast ${esc(S.reviewedAt)}</span>` : ''}</button>` : ''}
       <div class="rowc" style="gap:8px;font-size:12px;color:#C9DAF0">${ic('lock', 14, '#C9DAF0')}<span>Krypterat. Inget delas förrän planen aktiveras.</span></div>
     </section>
+    ${pending.length ? `
     <section class="stack g12">
-      <div class="rowc between"><h2 class="h2">Dina tillgångar</h2><button data-a="assets" data-v="alla" style="font-size:13px;font-weight:700;color:var(--accent);min-height:32px">Visa alla</button></div>
+      <div class="rowc between"><h2 class="h2">Att bestämma <span style="color:var(--muted);font-weight:700">(${pending.length})</span></h2><span class="small">Ta dem när du är redo</span></div>
+      <div class="hscroll">
+        ${pending.map((a) => `
+        <button data-a="open" data-v="${a.id}" class="card stack g14" style="flex:0 0 168px;border-radius:20px;padding:16px">
+          ${assetTile(a, 40, 12, 17, false)}
+          <span class="stack" style="gap:2px"><span class="b" style="font-size:15px">${esc(a.name)}</span><span class="small">${a.c.name}${a.connected ? '' : ' · inte kopplat än'}</span></span>
+          <span class="rowc" style="gap:4px;font-size:13px;font-weight:700;color:var(--accent)">Bestäm ${ic('chevR', 14, '#2B5C9E', 2.6)}</span>
+        </button>`).join('')}
+      </div>
+    </section>` : ''}
+    <section class="stack g12">
+      <div class="rowc between"><h2 class="h2">Dina tillgångar</h2><button data-a="assets" data-v="alla" style="font-size:13px;font-weight:700;color:var(--accent);min-height:44px">Visa alla</button></div>
       <div class="card" style="padding:6px 0">
         ${CATS.map((c) => { const n = all.filter((a) => a.cat === c.id).length, nd = all.filter((a) => a.cat === c.id && a.done).length; return `
         <button class="listbtn" data-a="assets" data-v="${c.id}" style="min-height:64px;padding:12px 16px">
           ${catTile(c)}
           <span class="stack" style="flex:1;gap:6px;min-width:0">
-            <span class="rowc between"><span class="b" style="font-size:15px">${c.name}</span><span class="small rowc" style="gap:5px">${n && nd === n ? ic('check', 13, '#2B5C9E', 3.4) : ''}${n ? nd + ' av ' + n + ' klara' : 'Inga än'}</span></span>
+            <span class="rowc between"><span class="b" style="font-size:15px">${c.name}</span><span class="small rowc" style="gap:5px">${n && nd === n ? ic('check', 13, '#2B5C9E', 3.4) : ''}${n ? nd + ' av ' + n + ' bestämda' : 'Inga än'}</span></span>
             <span class="bar" aria-hidden="true"><span style="background:${c.color};width:${n ? nd / n * 100 : 0}%"></span></span>
           </span>${ic('chevR', 16, '#9AA8BA', 2.2)}
         </button>`; }).join('')}
       </div>
     </section>
-    ${pending.length ? `
-    <section class="stack g12">
-      <h2 class="h2">Väntar på ditt beslut</h2>
-      <div class="hscroll">
-        ${pending.map((a) => `
-        <button data-a="open" data-v="${a.id}" class="card stack g14" style="flex:0 0 168px;border-radius:20px;padding:16px">
-          ${assetTile(a, 40, 12, 17, false)}
-          <span class="stack" style="gap:2px"><span class="b" style="font-size:15px">${esc(a.name)}</span><span class="small">${a.c.name}</span></span>
-          <span class="rowc" style="gap:4px;font-size:13px;font-weight:700;color:var(--accent)">Bestäm nu ${ic('chevR', 14, '#2B5C9E', 2.6)}</span>
-        </button>`).join('')}
-      </div>
-    </section>` : ''}
-    <button class="card rowc" data-a="${manager() ? 'tab' : 'editManager'}" data-v="heirs" style="padding:16px;gap:14px;width:100%">
+    <button class="card rowc" data-a="${manager() ? 'tab' : 'editManager'}" data-v="people" style="padding:16px;gap:14px;width:100%">
       <span class="tile" style="width:42px;height:42px;border-radius:13px;background:var(--tint)">${ic('shield', 20, '#1F4677')}</span>
-      <span class="stack" style="flex:1;gap:2px">${manager() ? `<span class="b" style="font-size:14px">Digital förvaltare: ${esc(manager().name)}</span><span class="sub" style="font-size:12px">Kan aktivera planen när det behövs.</span>` : `<span class="b" style="font-size:14px">Välj en digital förvaltare</span><span class="sub" style="font-size:12px">Någon som kan aktivera planen när det behövs.</span>`}</span>
+      <span class="stack" style="flex:1;gap:2px">${manager() ? `<span class="b" style="font-size:14px">Digital förvaltare: ${esc(manager().name)}</span><span class="sub" style="font-size:12px">Aktiverar planen när det behövs.</span>` : `<span class="b" style="font-size:14px">Välj en digital förvaltare</span><span class="sub" style="font-size:12px">Någon som kan aktivera planen när det behövs.</span>`}</span>
       ${ic('chevR', 16, '#9AA8BA', 2.2)}
     </button>
-    <button data-a="restartAsk" class="rowc" style="justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:16px;border:1.5px solid #D6DFEA;font-weight:700;font-size:14px;color:var(--navy2)">${ic('restart', 17, '#1F4677', 2.2)} Starta om appen</button>
+    <button data-a="restartAsk" class="rowc" style="justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:16px;border:1.5px solid #C9D4E2;font-weight:700;font-size:14px;color:var(--navy2)">${ic('restart', 17, '#1F4677', 2.2)} Starta om appen</button>
     <p class="small" style="text-align:center;margin-top:-12px">Testversion ${APP_VERSION} · börjar om från introduktionen</p>
   </div>`;
 }
 
+/* ====== Tillgångar (med flerval) ====== */
 function assetsView(all) {
   const list = S.filter === 'alla' ? all : all.filter((a) => a.cat === S.filter);
+  const groups = CATS.map((c) => ({ c, items: list.filter((a) => a.cat === c.id) })).filter((g) => g.items.length);
+  const sel = S.select;
   return `
   <div class="stack g16">
-    <div class="rowc between"><h1 class="h1">Tillgångar</h1><button class="round tile" data-a="add" aria-label="Lägg till tillgång">${ic('plus', 20, '#1F4677', 2.4)}</button></div>
+    <div class="rowc between"><h1 class="h1">Tillgångar</h1>
+      <div class="rowc g8">${all.length ? `<button data-a="selectMode" style="font-size:14px;font-weight:700;color:${sel ? '#fff' : 'var(--navy2)'};background:${sel ? 'var(--navy2)' : '#fff'};border-radius:22px;padding:0 16px;min-height:44px;box-shadow:0 1px 2px rgba(22,35,58,.08)">${sel ? 'Klar' : 'Välj flera'}</button>` : ''}${sel ? '' : `<button class="round tile" data-a="add" aria-label="Lägg till tillgångar">${ic('plus', 20, '#1F4677', 2.4)}</button>`}</div>
+    </div>
+    ${sel ? `<div class="hint">${ic('list', 16, '#1F4677')}<span>Markera de tillgångar du vill bestämma samma sak för. Använd <b>Markera alla</b> för en hel kategori.</span></div>` : ''}
     <div class="hscroll" style="gap:8px;padding:0 20px">
-      ${[{ id: 'alla', name: 'Alla' }].concat(CATS).map((f) => { const on = S.filter === f.id; return `<button data-a="filter" data-v="${f.id}" style="flex-shrink:0;padding:9px 15px;border-radius:20px;font-size:13px;font-weight:700;min-height:38px;background:${on ? 'var(--navy2)' : '#fff'};color:${on ? '#fff' : 'var(--ink)'};box-shadow:0 1px 2px rgba(22,35,58,.06)">${f.name}</button>`; }).join('')}
+      ${[{ id: 'alla', name: 'Alla' }].concat(CATS).map((f) => { const on = S.filter === f.id; return `<button data-a="filter" data-v="${f.id}" aria-pressed="${on}" style="flex-shrink:0;padding:9px 15px;border-radius:20px;font-size:13px;font-weight:700;min-height:40px;background:${on ? 'var(--navy2)' : '#fff'};color:${on ? '#fff' : 'var(--ink)'};box-shadow:0 1px 2px rgba(22,35,58,.06)">${f.name}</button>`; }).join('')}
     </div>
-    <div class="card" style="padding:4px 0">
-      ${list.length ? list.map((a) => `
-      <button class="listbtn" data-a="open" data-v="${a.id}">
-        ${assetTile(a)}
-        <span class="stack" style="flex:1;gap:3px;min-width:0"><span class="b" style="font-size:15px">${esc(a.name)}</span><span class="small">${a.c.name} · ${a.connected ? 'Kopplat' : 'Ej kopplat'}</span></span>
-        <span class="pill" style="background:${a.pillBg};color:${a.pillFg}">${a.label}</span>
-      </button>`).join('') : `<p class="sub" style="padding:18px 16px">Inget här än.</p>`}
+    ${groups.length ? groups.map((g) => { const allOn = g.items.every((a) => S.selected.includes(a.id)); return `
+    <div class="stack g8">
+      <div class="rowc between" style="padding:0 4px"><span class="small b rowc" style="gap:6px;color:var(--ink)">${ic(g.c.icon, 14, g.c.ink)} ${g.c.name}</span>${sel ? `<button data-a="selectCat" data-v="${g.c.id}" style="font-size:13px;font-weight:700;color:var(--accent);min-height:36px">${allOn ? 'Avmarkera alla' : 'Markera alla'}</button>` : ''}</div>
+      <div class="card" style="padding:4px 0">
+        ${g.items.map((a) => { const on = S.selected.includes(a.id); return `
+        <button class="listbtn" data-a="${sel ? 'toggleSel' : 'open'}" data-v="${a.id}" ${sel ? `role="checkbox" aria-checked="${on}"` : ''} style="${on ? 'background:#F5F9FF' : ''}">
+          ${sel ? box(on) : ''}${assetTile(a)}
+          <span class="stack" style="flex:1;gap:3px;min-width:0"><span class="b" style="font-size:15px">${esc(a.name)}</span><span class="small">${a.connected ? 'Kopplat' : 'Inte kopplat än'}</span></span>
+          <span class="pill" style="background:${a.pillBg};color:${a.pillFg}">${esc(a.label)}</span>
+        </button>`; }).join('')}
+      </div>
+    </div>`; }).join('') : `<div class="card stack g8" style="padding:20px;text-align:center;align-items:center"><span class="b">Inget här än</span><span class="sub">Lägg till det du har. Du kopplar konton senare.</span></div>`}
+    ${sel ? '' : `<button class="dashed" data-a="add">${ic('plus', 18, '#1F4677', 2.4)} Välj fler tjänster du har</button>
+    <button class="secondary" data-a="sheet" data-v="custom">Lägg till en egen tillgång</button>`}
+  </div>`;
+}
+function actionBar() {
+  const n = S.selected.length;
+  return `<div class="actionbar" role="region" aria-label="Åtgärder för markerade">
+    <div class="rowc between"><span class="b" aria-live="polite">${n ? n + ' ' + plural(n) + ' markerade' : 'Markera tillgångar'}</span><button data-a="selectMode" style="font-weight:700;color:var(--accent);min-height:40px">Avbryt</button></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
+      <button class="primary" data-a="sheet" data-v="giveTo" ${n ? '' : 'aria-disabled="true"'} style="min-height:52px">${ic('heart', 18, '#fff', 2.2).replace('<svg', '<svg style="vertical-align:-3px;margin-right:6px"')}Ge till…</button>
+      <button data-a="bulkDelete" ${n ? '' : 'aria-disabled="true"'} style="border-radius:18px;min-height:52px;text-align:center;font-weight:700;background:${n ? 'var(--dangerBg)' : 'var(--soft)'};color:${n ? 'var(--danger)' : '#8A97A8'}">Radera…</button>
     </div>
-    <button class="dashed" data-a="add">${ic('plus', 18, '#1F4677', 2.4)} Koppla eller lägg till konto</button>
   </div>`;
 }
 
+/* ====== En tillgång ====== */
 function assetView() {
   const raw = S.assets.find((a) => a.id === S.assetId);
   if (!raw) return homeView(S.assets.map(deco));
@@ -383,19 +488,22 @@ function assetView() {
       <div><h1 style="font-size:26px;font-weight:800;letter-spacing:-.4px">${esc(a.name)}</h1><p class="sub" style="margin-top:3px">${a.c.name}</p></div>
       ${a.value ? `<div style="font-size:30px;font-weight:800;letter-spacing:-.5px">${esc(a.value)}<span class="small" style="display:block;font-weight:600;letter-spacing:0">uppskattat värde</span></div>` : ''}
     </div>
-    <div class="card rowc" style="border-radius:18px;padding:12px 14px;gap:12px">
-      <span class="tile" style="width:36px;height:36px;border-radius:11px;background:var(--soft)">${ic('link', 18, '#1F4677', 2.2)}</span>
-      <span class="stack" style="flex:1"><span class="b" style="font-size:14px">${a.connected ? 'Kopplat' : 'Ej kopplat'}</span><span class="small">${a.connected ? 'Vi ser att kontot finns, inte innehållet' : 'Koppla så att arvtagaren hittar rätt'}</span></span>
-      <button data-a="connect" style="font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px;min-height:38px;background:${a.connected ? 'var(--soft)' : 'var(--accent)'};color:${a.connected ? 'var(--ink)' : '#fff'}">${a.connected ? 'Koppla från' : 'Koppla'}</button>
+    <div class="card stack g10" style="border-radius:18px;padding:12px 14px">
+      <div class="rowc" style="gap:12px">
+        <span class="tile" style="width:36px;height:36px;border-radius:11px;background:${a.connected ? '#E6F4EC' : 'var(--soft)'}">${ic('link', 18, a.connected ? '#2F7A55' : '#1F4677', 2.2)}</span>
+        <span class="stack" style="flex:1"><span class="b rowc" style="font-size:14px;gap:4px">${a.connected ? 'Kopplat' : 'Inte kopplat än'} ${infoBtn('koppla', 'Koppla')}</span></span>
+        <button data-a="connect" style="font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px;min-height:40px;background:${a.connected ? 'var(--soft)' : 'var(--accent)'};color:${a.connected ? 'var(--ink)' : '#fff'}">${a.connected ? 'Koppla från' : 'Koppla nu'}</button>
+      </div>
+      <p class="small" style="line-height:1.5">${a.connected ? 'Dina närstående kan se att kontot finns och var. Vi ser aldrig lösenord eller innehåll.' : 'Att koppla betyder att dina närstående kan hitta kontot. Det kan du göra senare, tillgången finns med i planen ändå.'}</p>
     </div>
     <h2 class="h2" style="margin:4px 0 -4px">Vad ska hända med ${esc(a.name)}?</h2>
-    <div class="stack g10">
-      <button class="opt ${arv ? 'sel' : ''}" data-a="arv">
+    <div class="stack g10" role="radiogroup" aria-label="Vad ska hända">
+      <button class="opt ${arv ? 'sel' : ''}" role="radio" aria-checked="${arv}" data-a="arv">
         <span class="tile" style="width:42px;height:42px;border-radius:13px;background:var(--tint)">${ic('heart', 20, '#1F4677')}</span>
-        <span class="stack" style="flex:1;gap:3px"><span class="b" style="font-size:15px">Efterlämna till någon</span><span class="sub">En person du litar på tar över eller sparar den.</span></span>
+        <span class="stack" style="flex:1;gap:3px"><span class="b" style="font-size:15px">Efterlämna till någon</span><span class="sub">En närstående tar över eller sparar den.</span></span>
         <span class="radio" aria-hidden="true"><i></i></span>
       </button>
-      <button class="opt danger ${rad ? 'sel' : ''}" data-a="radera">
+      <button class="opt danger ${rad ? 'sel' : ''}" role="radio" aria-checked="${rad}" data-a="radera">
         <span class="tile" style="width:42px;height:42px;border-radius:13px;background:var(--dangerBg)">${ic('trash', 20, '#9A3A24')}</span>
         <span class="stack" style="flex:1;gap:3px"><span class="b" style="font-size:15px">Radera för alltid</span><span class="sub">Kontot stängs och innehållet tas bort.</span></span>
         <span class="radio" aria-hidden="true"><i></i></span>
@@ -404,278 +512,501 @@ function assetView() {
     ${arv ? `
     <div class="stack g12 screen">
       <h3 class="h3" style="margin-top:4px">Vem ska ärva?</h3>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px" role="radiogroup" aria-label="Vem ska ärva">
         ${S.heirs.map((h) => { const on = a.heir === h.id; return `
-        <button data-a="heir" data-v="${h.id}" class="card stack" style="border-radius:18px;padding:14px 8px;border:2px solid ${on ? 'var(--accent)' : 'transparent'};align-items:center;gap:8px;text-align:center;min-height:110px">
+        <button data-a="heir" data-v="${h.id}" role="radio" aria-checked="${on}" class="card stack" style="border-radius:18px;padding:14px 8px;border:2px solid ${on ? 'var(--accent)' : 'transparent'};background:${on ? '#F5F9FF' : '#fff'};align-items:center;gap:8px;text-align:center;min-height:110px">
           <span style="position:relative">${avatar(h)}${on ? `<span class="pop tile" style="position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:10px;background:#2B5C9E;border:2px solid #fff">${ic('check', 11, '#fff', 3.6)}</span>` : ''}</span>
           <span class="stack"><span class="b" style="font-size:14px">${esc(h.name)}</span><span class="small">${esc(h.rel)}</span></span>
         </button>`; }).join('')}
-        <button data-a="editPeople" class="stack" style="border:1.5px dashed #B7C6DA;border-radius:18px;padding:14px 8px;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:110px;color:var(--navy2)"><span class="tile" style="width:44px;height:44px;border-radius:22px;background:var(--tint)">${ic('plus', 20, '#1F4677', 2.4)}</span><span class="b" style="font-size:13px">Lägg till person</span></button>
+        <button data-a="editPeople" class="stack" style="border:1.5px dashed #B7C6DA;border-radius:18px;padding:14px 8px;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:110px;color:var(--navy2)"><span class="tile" style="width:44px;height:44px;border-radius:22px;background:var(--tint)">${ic('plus', 20, '#1F4677', 2.4)}</span><span class="b" style="font-size:13px">Ny närstående</span></button>
       </div>
       <h3 class="h3" style="margin-top:8px">Rekommendation till arvtagaren</h3>
-      <div class="seg">${WISH[a.cat].map((w) => `<button data-a="wish" data-v="${esc(w)}" class="${a.wish === w ? 'on' : ''}">${esc(w)}</button>`).join('')}</div>
+      <div class="rowc g8 wrap" role="radiogroup" aria-label="Rekommendation">${WISH[a.cat].concat(['Annat']).map((w) => { const on = a.wish === w; return `<button class="chip ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="wish" data-v="${esc(w)}">${on ? ic('check', 13, '#fff', 3.4) : ''}${w === 'Annat' ? 'Annat önskemål…' : esc(w)}</button>`; }).join('')}</div>
+      ${a.wish === 'Annat' ? `<label for="wishOther" class="small b" style="color:var(--ink)">Ditt önskemål</label><input id="wishOther" class="field" data-bind="asset.wishOther" placeholder="T.ex. Låt sidan ligga kvar ett år" value="${esc(a.wishOther)}" style="margin-top:-6px">` : ''}
       <label for="note" class="h3" style="margin-top:8px">Ett meddelande till ${a.h ? esc(a.h.name) : 'arvtagaren'}</label>
-      <textarea id="note" rows="3" placeholder="Skriv något personligt, t.ex. var lösenordet finns eller vad du vill att de gör med bilderna.">${esc(a.note)}</textarea>
+      <textarea id="note" rows="3" data-bind="asset.note" placeholder="Skriv något personligt, t.ex. var lösenordet finns eller vad du vill att de gör med bilderna.">${esc(a.note)}</textarea>
     </div>` : ''}
-    ${rad ? `<div class="screen rowc" style="background:var(--dangerBg);color:#7A2E1C;border-radius:16px;padding:14px;font-size:13px;line-height:1.5;gap:10px;align-items:flex-start">${ic('lock', 16, '#7A2E1C')}<span>Inget raderas nu. Kontot stängs först när din plan aktiveras, och fram till dess kan du ändra dig.</span></div>` : ''}
-    <button class="primary" data-a="save" style="margin-top:4px">Spara beslut</button>
+    ${rad ? `<div class="screen hint warn">${ic('lock', 16, '#7A2E1C')}<span>Inget raderas nu. Kontot stängs först när din plan aktiveras, och fram till dess kan du ändra dig. ${infoBtn('radera', 'Radera')}</span></div>` : ''}
+    <button class="primary" data-a="saveAsset" style="margin-top:4px">Spara beslut</button>
   </div>`;
 }
 
+/* ====== Minnesresan ====== */
+function addPicksDeco() { return S.addPicks.map((k) => { const [cat, name] = k.split('|'); return { key: k, cat, name, c: catOf(cat) }; }); }
 function addView() {
   const st = S.step;
-  const canNext = st === 1 ? S.addCats.length > 0 : st === 2 ? S.addPicks.length > 0 : st === 3 ? !!S.addHeir : true;
+  const canNext = st === 1 ? S.addCats.length > 0 : st === 2 ? S.addPicks.length > 0 : true;
   let body = '';
   if (st === 1) body = `
     <h1 class="h1s">Låt oss minnas tillsammans</h1>
-    <p class="lead" style="margin-bottom:4px">Ta det i din takt. Vilka delar av ditt digitala liv har du?</p>
+    <p class="lead" style="margin-bottom:4px">Ta det i din takt. Vilka delar av ditt digitala liv har du? Välj alla som stämmer.</p>
     ${CATS.map((c) => { const on = S.addCats.includes(c.id); return `
-    <button class="opt ${on ? 'sel' : ''}" data-a="addCat" data-v="${c.id}" style="min-height:72px">
+    <button class="opt ${on ? 'sel' : ''}" role="checkbox" aria-checked="${on}" data-a="addCat" data-v="${c.id}" style="min-height:72px">
       ${catTile(c, 44, 14, 21)}
       <span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px">${c.name}</span><span class="sub">${c.hint}</span></span>
-      <span class="tile" aria-hidden="true" style="width:26px;height:26px;border-radius:9px;border:2px solid ${on ? 'var(--accent)' : '#C4CEDB'};background:${on ? 'var(--accent)' : '#fff'}">${ic('check', 14, '#fff', 3.4)}</span>
+      ${box(on)}
     </button>`; }).join('')}`;
   if (st === 2) body = `
     <h1 class="h1s">Känner du igen något?</h1>
-    <p class="lead" style="margin-bottom:4px">Tryck på det du har använt. Du behöver inte komma ihåg allt själv.</p>
+    <p class="lead">Tryck på det du har använt. Saknas något, tryck på <b>Annat…</b></p>
+    <div class="hint">${ic('clock', 16, '#1F4677')}<span><b>Du kopplar konton senare.</b> Nu väljer du bara vad du har, inga lösenord behövs. ${infoBtn('koppla', 'Koppla')}</span></div>
     ${CATS.filter((c) => S.addCats.includes(c.id)).map((c) => `
     <div class="card stack g12" style="border-radius:20px;padding:16px">
       <div class="rowc" style="gap:10px">${catTile(c, 32, 10, 17)}<span class="b" style="font-size:15px;line-height:1.35">${PROMPT[c.id]}</span></div>
-      <div class="rowc" style="gap:8px;flex-wrap:wrap">
-        ${SUG[c.id].map((n) => { const k = c.id + '|' + n, on = S.addPicks.includes(k); return `<button class="chip" data-a="addPick" data-v="${esc(k)}" style="${on ? `background:${c.ink};border-color:${c.ink};color:#fff` : ''}">${on ? `<span class="pop" style="display:inline-flex">${ic('check', 13, '#fff', 3.4)}</span>` : ''}${esc(n)}</button>`; }).join('')}
+      <div class="rowc g8 wrap">
+        ${sugFor(c.id).map((n) => { const k = c.id + '|' + n, on = S.addPicks.includes(k); if (S.assets.some((a) => a.cat === c.id && a.name === n)) return `<span class="chip" style="background:var(--soft);border-color:var(--soft);color:#55667D">${ic('check', 13, '#55667D', 3)}${esc(n)} · finns redan</span>`; return `<button class="chip ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" data-a="addPick" data-v="${esc(k)}" style="${on ? `background:${c.ink};border-color:${c.ink}` : ''}">${on ? `<span class="pop" style="display:inline-flex">${ic('check', 13, '#fff', 3.4)}</span>` : ''}${esc(n)}</button>`; }).join('')}
+        ${S.addOther === c.id ? '' : `<button class="chip add" data-a="addOther" data-v="${c.id}">${ic('plus', 14, '#1F4677', 2.6)} Annat…</button>`}
       </div>
+      ${S.addOther === c.id ? `<div class="stack g8"><label for="otherIn" class="small b" style="color:var(--ink)">Vad heter tjänsten?</label><div class="rowc g8"><input id="otherIn" class="field" data-bind="addOtherText" data-enter="addOtherSave" placeholder="T.ex. Spotify" value="${esc(S.addOtherText)}"><button data-a="addOtherSave" style="background:var(--navy2);color:#fff;font-weight:700;border-radius:14px;min-height:52px;padding:0 16px;white-space:nowrap">Lägg till</button></div></div>` : ''}
     </div>`).join('')}`;
-  if (st === 3) body = `
+  if (st === 3) {
+    const picks = addPicksDeco();
+    const each = S.addMode === 'each';
+    const heirChoices = S.heirs.concat([{ id: 'later', name: 'Bestäm senare', rel: S.heirs.length ? 'Du väljer för var och en sen' : 'Lägg till närstående först', av: '#EDF1F6' }]);
+    body = `
     <h1 class="h1s">Vem ska ta hand om dem?</h1>
-    <p class="lead" style="margin-bottom:4px">Du har valt ${S.addPicks.length} ${plural(S.addPicks.length)}. Välj en person nu, eller bestäm för var och en senare.</p>
-    ${S.heirs.concat([{ id: 'later', name: 'Bestäm senare', rel: S.heirs.length ? 'Du väljer för varje tillgång' : 'Lägg till närstående under Arvtagare', av: '#EDF1F6' }]).map((h) => `
-    <button class="opt ${S.addHeir === h.id ? 'sel' : ''}" data-a="addHeir" data-v="${h.id}">
-      ${h.id === 'later' ? `<span class="tile" style="width:44px;height:44px;border-radius:22px;background:#EDF1F6;color:#55667D;font-weight:800">…</span>` : avatar(h)}
-      <span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px">${esc(h.name)}</span><span class="sub">${esc(h.rel)}</span></span>
+    <p class="lead">Du har valt ${picks.length} ${plural(picks.length)}. Ge alla till samma person, eller välj för var och en.</p>
+    ${S.heirs.length > 1 ? `<div class="seg" role="tablist"><button role="tab" aria-selected="${!each}" class="${each ? '' : 'on'}" data-a="addMode" data-v="one">Samma för alla</button><button role="tab" aria-selected="${each}" class="${each ? 'on' : ''}" data-a="addMode" data-v="each">Välj per tillgång</button></div>` : ''}
+    ${each ? picks.map((p) => `
+    <div class="card stack g10" style="padding:14px 16px">
+      <div class="rowc" style="gap:12px">${assetTile(deco({ name: p.name, cat: p.cat }), 36, 11, 15, false)}<span class="b" style="font-size:15px">${esc(p.name)}</span></div>
+      <div class="rowc g8 wrap">${S.heirs.map((h) => { const on = S.addEach[p.key] === h.id; return `<button class="chip ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="addEach" data-v="${esc(p.key)}§${h.id}">${on ? ic('check', 13, '#fff', 3.4) : ''}${esc(h.name)}</button>`; }).join('')}<button class="chip ${!S.addEach[p.key] ? 'on' : ''}" role="radio" aria-checked="${!S.addEach[p.key]}" data-a="addEach" data-v="${esc(p.key)}§">Senare</button></div>
+    </div>`).join('') : heirChoices.map((h) => `
+    <button class="opt ${S.addHeir === h.id ? 'sel' : ''}" role="radio" aria-checked="${S.addHeir === h.id}" data-a="addHeir" data-v="${h.id}">
+      ${h.id === 'later' ? `<span class="tile" style="width:44px;height:44px;border-radius:22px;background:#EDF1F6">${ic('clock', 20, '#55667D')}</span>` : avatar(h)}
+      <span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px">${h.id === 'later' ? h.name : 'Ge alla till ' + esc(h.name)}</span><span class="sub">${esc(h.rel)}</span></span>
       <span class="radio" aria-hidden="true"><i></i></span>
-    </button>`).join('')}`;
-  if (st === 4) body = `
-    <div class="stack" style="gap:16px;align-items:center;text-align:center;padding-top:36px">
-      <div aria-hidden="true" class="pop tile" style="width:96px;height:96px;border-radius:48px;background:var(--tint);box-shadow:0 0 0 12px #F0F5FC"><span class="tile" style="width:64px;height:64px;border-radius:32px;background:#2B5C9E">${ic('check', 30, '#fff', 3)}</span></div>
-      <h1 class="h1s" style="margin-top:8px">Det är sparat</h1>
-      <p class="lead" style="max-width:300px">${S.addPicks.length} ${plural(S.addPicks.length)} finns nu i din plan. Dina nära slipper leta efter dem.</p>
-      <div class="rowc" style="gap:8px;flex-wrap:wrap;justify-content:center;max-width:320px">${S.addPicks.map((k) => `<span class="card" style="padding:7px 13px;border-radius:14px;font-size:13px;font-weight:700">${esc(k.split('|')[1])}</span>`).join('')}</div>
-    </div>`;
+    </button>`).join('')}
+    <button class="dashed" data-a="editPeople">${ic('plus', 18, '#1F4677', 2.4)} Ny närstående</button>`;
+  }
+  if (st === 4) body = reviewBody(previewAssets(), { addFlow: true });
   return `
   <div class="stack g18" style="flex:1">
     <div class="stack g14">
-      <div class="rowc between">${backBtn(st > 1 ? 'Tillbaka' : 'Avbryt')}<span style="font-size:13px;font-weight:700;color:var(--muted)">Steg ${st} av 4</span><span style="width:44px"></span></div>
+      <div class="rowc between">${backBtn(st > 1 ? 'Tillbaka' : 'Avbryt')}<span style="font-size:13px;font-weight:700;color:var(--muted)">Steg ${st} av 4${st === 4 ? ' · Granska' : ''}</span><span style="width:44px"></span></div>
       <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[1, 2, 3, 4].map((n) => `<span class="bar" style="background:#D6DFEA"><span style="background:var(--accent);width:${n <= st ? 100 : 0}%"></span></span>`).join('')}</div>
     </div>
     <div class="stack g14">${body}</div>
     <div style="flex:1"></div>
-    <button class="primary" data-a="next" style="opacity:${canNext ? 1 : .4}" ${canNext ? '' : 'aria-disabled="true"'}>${st === 4 ? 'Lägg till i min plan' : 'Fortsätt'}</button>
+    ${st === 4 ? confirmButtons(previewAssets()) : primary('next', 'Fortsätt', canNext)}
   </div>`;
 }
+function addedFromPicks() {
+  const maxId = S.assets.reduce((m, a) => Math.max(m, a.id), 0);
+  const heir = S.addMode === 'one' && S.addHeir && S.addHeir !== 'later' ? S.addHeir : null;
+  return addPicksDeco().map((p, i) => {
+    const h = S.addMode === 'each' ? (S.addEach[p.key] || null) : heir;
+    return normAsset({ id: maxId + i + 1, name: p.name, cat: p.cat, action: h ? 'arv' : null, heir: h, value: p.cat === 'finans' ? '[VÄRDE]' : null, isNew: true });
+  });
+}
+function previewAssets() { return S.assets.concat(addedFromPicks()); }
 
+/* ====== Granska planen ====== */
+function reviewBody(list, opt = {}) {
+  const all = list.map(deco);
+  const byHeir = S.heirs.map((h) => ({ h, items: all.filter((a) => a.action === 'arv' && a.heir === h.id) })).filter((g) => g.items.length);
+  const del = all.filter((a) => a.action === 'radera');
+  const later = all.filter((a) => !a.done);
+  const row = (a) => `<div class="rowc" style="gap:12px;padding:10px 0;min-height:52px">${assetTile(a, 34, 10, 14, false)}<span class="stack" style="flex:1;gap:1px;min-width:0"><span class="b" style="font-size:14px">${esc(a.name)}${a.isNew ? '<span class="new">Ny</span>' : ''}</span>${a.wish ? `<span class="small">${a.wish === 'Annat' ? esc(a.wishOther || 'Eget önskemål') : esc(a.wish)}</span>` : ''}</span>${opt.addFlow && !a.isNew ? '' : `<button data-a="${opt.addFlow ? 'reviewEditNew' : 'open'}" data-v="${a.id}" style="font-size:13px;font-weight:700;color:var(--accent);min-height:44px;padding:0 4px">Ändra</button>`}</div>`;
+  return `
+    <h1 class="h1s">Granska din plan</h1>
+    <p class="lead">Så här ser det ut just nu. Kontrollera att allt stämmer innan du sparar. Du kan alltid ändra senare.</p>
+    ${byHeir.map((g) => `
+    <section class="card stack" style="padding:14px 16px">
+      <div class="rowc" style="gap:12px;padding-bottom:4px">${avatar(g.h, 38, 15)}<span class="stack" style="flex:1"><span class="b" style="font-size:16px">${esc(g.h.name)} får</span><span class="small">${g.items.length} ${plural(g.items.length)}${S.managerId === g.h.id ? ' · förvaltare' : ''}</span></span></div>
+      ${g.items.map(row).join('')}
+    </section>`).join('')}
+    ${del.length ? `
+    <section class="stack" style="padding:14px 16px;border-radius:22px;background:#FFF8F6;border:2px solid #F0C9BF">
+      <div class="rowc" style="gap:12px;padding-bottom:4px"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--dangerBg)">${ic('trash', 18, '#9A3A24')}</span><span class="stack" style="flex:1"><span class="b" style="font-size:16px;color:var(--danger)">Raderas för alltid</span><span class="small">Kan inte återställas när planen har aktiverats</span></span></div>
+      ${del.map(row).join('')}
+      <button data-a="reviewAck" role="checkbox" aria-checked="${S.reviewAck}" class="rowc" style="gap:12px;margin-top:8px;padding:12px;border-radius:14px;background:#fff;min-height:56px;width:100%">${box(S.reviewAck)}<span style="font-size:14px;font-weight:600;line-height:1.4">Jag förstår att innehållet inte kan återställas efter att planen aktiverats.</span></button>
+    </section>` : ''}
+    ${later.length ? `
+    <section class="card stack" style="padding:14px 16px">
+      <div class="rowc" style="gap:12px;padding-bottom:4px"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--warnBg)">${ic('clock', 18, '#7A5212')}</span><span class="stack" style="flex:1"><span class="b" style="font-size:16px">Inte bestämt än</span><span class="small">Det är okej. De finns kvar under Att bestämma.</span></span></div>
+      ${later.map(row).join('')}
+    </section>` : ''}
+    ${!byHeir.length && !del.length && !later.length ? `<div class="card" style="padding:20px;text-align:center"><span class="sub">Planen är tom än så länge.</span></div>` : ''}`;
+}
+function confirmButtons(list) {
+  const needAck = list.some((a) => a.action === 'radera');
+  const ok = !needAck || S.reviewAck;
+  return `<div class="stack g10">${!ok ? `<p class="small" style="text-align:center">Bekräfta raderingen ovan för att spara.</p>` : ''}${primary('confirmPlan', 'Bekräfta och spara planen', ok)}</div>`;
+}
+function reviewView() {
+  return `<div class="stack g16" style="flex:1"><div class="rowc between">${backBtn()}<span></span></div>${reviewBody(S.assets)}<div style="flex:1"></div>${confirmButtons(S.assets)}</div>`;
+}
+
+/* ====== Närstående & behörigheter ====== */
 function heirsView(all) {
   const access = S.tab === 'access';
   return `
   <div class="stack g16">
-    <h1 class="h1">${access ? 'Behörigheter' : 'Arvtagare'}</h1>
-    <div class="seg"><button data-a="tab" data-v="heirs" class="${access ? '' : 'on'}">Personer</button><button data-a="tab" data-v="access" class="${access ? 'on' : ''}">Behörigheter</button></div>
+    <div class="rowc between"><h1 class="h1">${access ? 'Vem får vad' : 'Närstående'}</h1>${infoBtn('ord', 'Närstående och arvtagare')}</div>
+    <div class="seg" role="tablist"><button role="tab" aria-selected="${!access}" data-a="tab" data-v="people" class="${access ? '' : 'on'}">Personer</button><button role="tab" aria-selected="${access}" data-a="tab" data-v="access" class="${access ? 'on' : ''}">Vem får vad</button></div>
     ${access ? `
-    <p class="sub" style="font-size:14px">Vem får tillgång till vad. Tryck på en rad för att ändra.</p>
+    <p class="sub" style="font-size:14px">Alla dina tillgångar och vad som händer med dem. Tryck på en rad för att ändra.</p>
     <div class="card" style="padding:4px 0">
-      ${all.map((a) => `
+      ${all.length ? all.map((a) => `
       <button class="listbtn" data-a="open" data-v="${a.id}" style="min-height:60px;padding:12px 16px;gap:12px">
         ${assetTile(a, 36, 11, 15, false)}
         <span class="b" style="flex:1;font-size:14px">${esc(a.name)}</span>
-        ${a.h && a.action === 'arv' ? `<span aria-hidden="true" class="tile" style="width:26px;height:26px;border-radius:13px;background:${a.h.av};color:#fff;font-size:11px;font-weight:800">${esc(a.h.name.charAt(0))}</span>` : ''}
-        <span class="pill" style="background:${a.pillBg};color:${a.pillFg}">${a.label}</span>
-      </button>`).join('')}
-    </div>` : `
+        ${a.h && a.action === 'arv' ? avatar(a.h, 26, 11) : ''}
+        <span class="pill" style="background:${a.pillBg};color:${a.pillFg}">${esc(a.label)}</span>
+      </button>`).join('') : '<p class="sub" style="padding:18px 16px">Inga tillgångar än.</p>'}
+    </div>
+    ${all.length ? `<button class="secondary" data-a="review" data-v="heirs">Granska hela planen</button>` : ''}` : `
     <button data-a="editManager" class="rowc" style="background:var(--navy);color:#fff;border-radius:22px;padding:16px;gap:14px;width:100%">
       <span class="tile" style="width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.12)">${ic('shield', 20, '#fff')}</span>
       <span class="stack" style="gap:2px;flex:1">${manager() ? `<span class="b" style="font-size:14px">${esc(manager().name)} är din digitala förvaltare</span><span style="font-size:12px;color:#C9DAF0;line-height:1.45">Aktiverar planen och ser bara det du har gett hen. Tryck för att byta.</span>` : `<span class="b" style="font-size:14px">Ingen förvaltare vald</span><span style="font-size:12px;color:#C9DAF0;line-height:1.45">${S.heirs.length ? 'Tryck för att välja vem som aktiverar planen.' : 'Lägg till en närstående först.'}</span>`}</span>
       ${ic('chevR', 16, '#C9DAF0', 2.2)}
     </button>
     ${S.heirs.length ? '' : `<div class="card stack g8" style="padding:18px;text-align:center;align-items:center"><span class="b">Inga närstående än</span><span class="sub">Lägg till de personer som ska kunna ärva dina tillgångar.</span></div>`}
-    ${S.heirs.map((h) => { const items = all.filter((a) => a.action === 'arv' && a.heir === h.id); const share = all.length ? Math.round(items.length / all.length * 100) : 0; return `
+    ${S.heirs.map((h) => { const items = all.filter((a) => a.action === 'arv' && a.heir === h.id); return `
     <div class="card stack g14" style="padding:16px">
       <div class="rowc" style="gap:14px">
         ${avatar(h, 48, 18)}
-        <span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px">${esc(h.name)}</span><span class="sub">${esc(h.rel)}${S.managerId === h.id ? ' · Förvaltare' : ''}</span></span>
+        <span class="stack" style="flex:1;gap:2px"><span class="b" style="font-size:16px">${esc(h.name)}</span><span class="sub">${esc(h.rel)}${S.managerId === h.id ? ' · Förvaltare' : ''}${items.length ? ' · Arvtagare' : ''}</span></span>
         <span style="text-align:right"><span style="display:block;font-size:18px;font-weight:800">${items.length}</span><span style="font-size:11px;color:var(--muted)">${plural(items.length)}</span></span>
       </div>
-      <span class="bar" style="height:6px" aria-hidden="true"><span style="background:${h.av};width:${share}%"></span></span>
-      <div class="rowc" style="gap:6px;flex-wrap:wrap">${items.map((a) => `<button data-a="open" data-v="${a.id}" style="padding:6px 11px;border-radius:11px;font-size:12px;font-weight:700;background:${a.c.bg};color:${a.c.ink};min-height:30px">${esc(a.name)}</button>`).join('') || '<span class="small">Inget tilldelat än</span>'}</div>
+      <div class="rowc g6 wrap">${items.map((a) => `<button data-a="open" data-v="${a.id}" style="padding:6px 11px;border-radius:11px;font-size:12px;font-weight:700;background:${a.c.bg};color:${a.c.ink};min-height:32px">${esc(a.name)}</button>`).join('') || '<span class="small">Har inte fått något än</span>'}</div>
+      ${all.some((a) => a.heir !== h.id) ? `<button data-a="giveMore" data-v="${h.id}" class="rowc" style="justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:var(--tint);color:var(--navy2);font-weight:700;font-size:14px">${ic('plus', 16, '#1F4677', 2.4)} Ge fler tillgångar till ${esc(h.name)}</button>` : ''}
     </div>`; }).join('')}
     <button class="dashed" data-a="editPeople">${ic('plus', 18, '#1F4677', 2.4)} Lägg till närstående</button>`}
-    <p class="small" style="text-align:center;margin-top:8px">Kvar v${APP_VERSION} · <button data-a="introShow" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:underline">Visa introduktion</button> · <button data-a="demo" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:underline">Fyll med exempeldata</button> · <button data-a="restartAsk" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:underline">Starta om appen</button></p>
   </div>`;
 }
 
-function navView() {
-  const t = (key, on, a, v, icon, label) => `<button data-a="${a}" data-v="${v}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(icon, 22)}<span>${label}</span></button>`;
-  return `<nav aria-label="Huvudmeny">
-    ${t('home', S.screen === 'home', 'go', 'home', 'home', 'Översikt')}
-    ${t('assets', S.screen === 'assets', 'assets', 'alla', 'layers', 'Tillgångar')}
-    <div><button class="fab" data-a="add" aria-label="Lägg till tillgångar">${ic('plus', 26, '#fff', 2.6)}</button></div>
-    ${t('heirs', S.screen === 'heirs' && S.tab === 'heirs', 'tab', 'heirs', 'users', 'Arvtagare')}
-    ${t('access', S.screen === 'heirs' && S.tab === 'access', 'tab', 'access', 'shield', 'Behörighet')}
-  </nav>`;
+/* ====== Hjälp ====== */
+function helpView() {
+  const q = S.helpQ.trim().toLowerCase();
+  return `
+  <div class="stack g14">
+    <div class="rowc between">${S.helpFrom ? backBtn('Tillbaka', 'helpBack') : '<span></span>'}<span></span></div>
+    <h1 class="h1" style="margin-top:${S.helpFrom ? '-6px' : '0'}">Hjälp</h1>
+    <p class="lead">Vanliga frågor om Kvar. Tryck på en fråga för att läsa svaret.</p>
+    <div style="position:relative"><span style="position:absolute;left:14px;top:16px">${ic('search', 18, '#6A7A8E')}</span><label for="helpq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sök bland frågorna</label><input id="helpq" class="field" type="search" data-bind="helpQ" data-live="help" placeholder="Sök, t.ex. koppla" value="${esc(S.helpQ)}" style="padding-left:42px"></div>
+    <div class="stack g10" id="faqList">
+      ${FAQ.map((f) => `<details class="faq ${S.helpOpen === f.id ? 'hl' : ''}" id="faq-${f.id}" data-text="${esc((f.q + ' ' + f.a).toLowerCase())}" ${S.helpOpen === f.id ? 'open' : ''} ${q && !(f.q + ' ' + f.a).toLowerCase().includes(q) ? 'hidden' : ''}><summary>${esc(f.q)}${ic('chevR', 16, '#6A7A8E', 2.4)}</summary><p>${esc(f.a)}</p></details>`).join('')}
+      <p class="sub" id="faqNone" style="text-align:center;padding:12px" ${q && !FAQ.some((f) => (f.q + ' ' + f.a).toLowerCase().includes(q)) ? '' : 'hidden'}>Ingen fråga matchar. Prova ett annat ord.</p>
+    </div>
+    <div class="hint">${ic('help', 18, '#1F4677')}<span>Hittar du inte svaret? Det här är en testversion. Fråga den som testar med dig.</span></div>
+    <p class="small" style="text-align:center">Kvar v${APP_VERSION} · <button data-a="introShow" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:underline;min-height:32px">Visa introduktionen</button></p>
+  </div>`;
 }
 
+/* ====== Bottenark ====== */
 function sheetView() {
-  if (S.sheetConfirm) return `
-  <div class="backdrop" data-a="sheetClose"><div class="sheet stack g14" data-a="noop" role="dialog" aria-modal="true" aria-labelledby="sh-t">
-    <span aria-hidden="true" style="width:40px;height:5px;border-radius:3px;background:#D6DFEA;align-self:center"></span>
+  const wrap = (inner, label) => `<div class="backdrop" data-a="sheetClose"><div class="sheet stack g12" data-a="noop" role="dialog" aria-modal="true" aria-label="${label}" id="sheet"><span class="grab" aria-hidden="true"></span>${inner}</div></div>`;
+  const k = S.sheet;
+  if (k === 'restart') return wrap(`
     <span class="tile" style="width:56px;height:56px;border-radius:18px;background:var(--dangerBg);align-self:center;margin-top:6px">${ic('restart', 26, '#9A3A24', 2.2)}</span>
-    <h2 id="sh-t" class="h2" style="text-align:center;font-size:21px">Starta om appen?</h2>
+    <h2 class="h2" style="text-align:center;font-size:21px">Starta om appen?</h2>
     <p class="lead" style="text-align:center;font-size:14px">Allt som är ifyllt raderas från den här telefonen: namn, närstående och tillgångar. Appen börjar om från introduktionen. Det går inte att ångra.</p>
     <button class="danger-btn" data-a="restartDo">Starta om</button>
-    <button class="ghost" data-a="sheetClose">Avbryt</button>
-  </div></div>`;
-  return `
-  <div class="backdrop" data-a="sheetClose"><div class="sheet stack g8" data-a="noop" role="dialog" aria-modal="true" aria-label="Meny">
-    <span aria-hidden="true" style="width:40px;height:5px;border-radius:3px;background:#D6DFEA;align-self:center;margin-bottom:6px"></span>
+    <button class="ghost" data-a="sheetClose">Avbryt</button>`, 'Starta om appen');
+  if (k === 'giveTo') {
+    const n = S.selected.length;
+    return wrap(`
+    <h2 class="h2">Ge ${n} ${plural(n)} till…</h2>
+    <p class="sub">Välj vem som ska ärva det du markerat.</p>
+    <div class="stack">${S.heirs.map((h) => `<button class="row" data-a="bulkGive" data-v="${h.id}">${avatar(h, 40, 15)}<span class="stack" style="flex:1;gap:1px"><span>${esc(h.name)}</span><span class="small" style="font-weight:500">${esc(h.rel)}</span></span>${ic('chevR', 16, '#9AA8BA', 2.2)}</button>`).join('')}
+    <button class="row" data-a="editPeople" style="color:var(--navy2)"><span class="tile" style="width:40px;height:40px;border-radius:20px;background:var(--tint)">${ic('plus', 18, '#1F4677', 2.4)}</span>Ny närstående</button></div>
+    <button class="ghost" data-a="sheetClose">Avbryt</button>`, 'Ge till');
+  }
+  if (k === 'giveMore') {
+    const h = heirOf(S.sheetArg); if (!h) return '';
+    const list = S.assets.filter((a) => a.heir !== h.id).map(deco);
+    const n = S.sheetSel.length;
+    return wrap(`
+    <h2 class="h2">Ge fler tillgångar till ${esc(h.name)}</h2>
+    <p class="sub">Markera det ${esc(h.name)} ska ärva.</p>
+    <div class="stack">${list.map((a) => { const on = S.sheetSel.includes(a.id); return `<button class="row" role="checkbox" aria-checked="${on}" data-a="sheetToggle" data-v="${a.id}">${box(on)}${assetTile(a, 34, 10, 14, false)}<span class="stack" style="flex:1;gap:1px"><span>${esc(a.name)}</span><span class="small" style="font-weight:500">${esc(a.label)}</span></span></button>`; }).join('')}</div>
+    ${primary('giveMoreDo', n ? `Ge ${n} till ${esc(h.name)}` : 'Markera minst en', n > 0)}
+    <button class="ghost" data-a="sheetClose">Avbryt</button>`, 'Ge fler tillgångar');
+  }
+  if (k === 'custom') {
+    const ok = S.customName.trim() && S.customCat;
+    return wrap(`
+    <h2 class="h2">Lägg till en egen tillgång</h2>
+    <p class="sub">Något som inte finns bland förslagen, t.ex. en hemsida, ett spelkonto eller en prenumeration.</p>
+    <label for="customName" class="small b" style="color:var(--ink)">Namn</label>
+    <input id="customName" class="field" data-bind="customName" data-live="customBtn" data-enter="customSave" placeholder="T.ex. Spotify" value="${esc(S.customName)}" style="margin-top:-6px">
+    <span class="small b" style="color:var(--ink)">Kategori</span>
+    <div class="rowc g8 wrap" role="radiogroup" aria-label="Kategori">${CATS.map((c) => { const on = S.customCat === c.id; return `<button class="chip ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="customCat" data-v="${c.id}">${on ? ic('check', 13, '#fff', 3.4) : ''}${c.name}</button>`; }).join('')}</div>
+    ${primary('customSave', 'Lägg till tillgången', !!ok, '', 'customBtn')}
+    <button class="ghost" data-a="sheetClose">Avbryt</button>`, 'Egen tillgång');
+  }
+  return wrap(`
     <div class="rowc" style="gap:12px;padding:6px 4px 10px">
       <span class="tile" style="width:46px;height:46px;border-radius:23px;background:var(--navy2);color:#fff;font-weight:700;font-size:17px">${esc(firstName().charAt(0).toUpperCase() || '?')}</span>
       <span class="stack" style="gap:2px"><span class="b" style="font-size:16px">${esc(S.user.name || 'Ingen profil')}</span><span class="small">Allt sparas bara på den här telefonen</span></span>
     </div>
+    <div class="stack">
+    <button class="row" data-a="review" data-v="home"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--tint)">${ic('list', 17, '#1F4677', 2.2)}</span>Granska hela planen</button>
     <button class="row" data-a="introShow"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--tint)">${ic('play', 17, '#1F4677', 2.2)}</span>Visa introduktionen</button>
+    <button class="row" data-a="go" data-v="help"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--tint)">${ic('help', 17, '#1F4677', 2.2)}</span>Hjälp och vanliga frågor</button>
     <button class="row" data-a="demo"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--tint)">${ic('sparkle', 17, '#1F4677', 2.2)}</span>Fyll med exempeldata</button>
     <button class="row" data-a="restartAsk" style="color:#9A3A24"><span class="tile" style="width:38px;height:38px;border-radius:12px;background:var(--dangerBg)">${ic('restart', 17, '#9A3A24', 2.2)}</span>Starta om appen</button>
-    <button class="ghost" data-a="sheetClose" style="margin-top:4px">Stäng</button>
-  </div></div>`;
+    </div>
+    <button class="ghost" data-a="sheetClose">Stäng</button>`, 'Meny');
+}
+
+function navView() {
+  const t = (on, a, v, icon, label) => `<button data-a="${a}" data-v="${v}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(icon, 22)}<span>${label}</span></button>`;
+  return `<nav aria-label="Huvudmeny">
+    ${t(S.screen === 'home', 'go', 'home', 'home', 'Översikt')}
+    ${t(S.screen === 'assets', 'assets', 'alla', 'layers', 'Tillgångar')}
+    <div><button class="fab" data-a="add" aria-label="Lägg till tillgångar">${ic('plus', 26, '#fff', 2.6)}</button></div>
+    ${t(S.screen === 'heirs', 'tab', S.tab, 'users', 'Närstående')}
+    ${t(S.screen === 'help', 'go', 'help', 'help', 'Hjälp')}
+  </nav>`;
 }
 
 /* ====== Rendering ====== */
 const app = document.getElementById('app');
 function render() {
   const all = S.assets.map(deco);
-  const view = { intro: introView, setup: setupView, home: homeView, assets: assetsView, asset: assetView, add: addView, heirs: heirsView }[S.screen] || homeView;
-  const key = S.screen + '|' + S.step + '|' + S.tab + '|' + S.assetId + '|' + S.introStep + '|' + S.setupStep;
+  const view = { intro: introView, setup: setupView, home: homeView, assets: assetsView, asset: assetView, add: addView, heirs: heirsView, help: helpView, review: reviewView }[S.screen] || homeView;
+  const key = [S.screen, S.step, S.tab, S.assetId, S.introStep, S.setupStep].join('|');
   const changed = key !== lastKey;
   const prevScroll = app.querySelector('main')?.scrollTop || 0;
+  const hideNav = ['add', 'asset', 'intro', 'setup', 'review'].includes(S.screen);
   app.innerHTML = `
-    ${toast ? `<div role="status" class="toast pop"><span class="tile" aria-hidden="true" style="width:28px;height:28px;border-radius:14px;background:#3F7FCB">${ic('check', 15, '#fff', 3)}</span><span>${esc(toast)}</span></div>` : ''}
+    ${toast ? `<div role="status" class="toast pop"><span class="tile" aria-hidden="true" style="width:28px;height:28px;border-radius:14px;background:#3F7FCB">${ic('check', 15, '#fff', 3)}</span><span>${esc(toast.msg)}</span>${toast.undo ? '<button data-a="undo">Ångra</button>' : ''}</div>` : ''}
     <main><div class="${changed ? 'screen' : ''}">${view(all)}</div></main>
-    ${['add', 'asset', 'intro', 'setup'].includes(S.screen) ? '' : navView()}
+    ${hideNav ? '' : (S.screen === 'assets' && S.select ? actionBar() : navView())}
     ${S.sheet ? sheetView() : ''}`;
   const main = app.querySelector('main');
   main.scrollTop = changed ? 0 : prevScroll;
   lastKey = key;
-  const fname = document.getElementById('fname');
-  if (fname) {
-    fname.addEventListener('input', (e) => { S.user.name = e.target.value; save(); const b = document.getElementById('setupNext'); if (b) b.style.opacity = e.target.value.trim() ? 1 : .4; });
-    fname.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.setupNext(); });
-    if (!S.user.name) fname.focus();
-  }
-  const pname = document.getElementById('pname');
-  if (pname) {
-    pname.addEventListener('input', (e) => { S.draftName = e.target.value; const b = document.getElementById('addPersonBtn'); if (b) b.style.opacity = e.target.value.trim() && S.draftRel ? 1 : .45; });
-    pname.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (S.draftRel) A.addPerson(); } });
-    if (focusPname) { pname.focus(); focusPname = false; }
-  }
-  const note = document.getElementById('note');
-  if (note) note.addEventListener('input', (e) => { const a = S.assets.find((x) => x.id === S.assetId); if (a) { a.note = e.target.value; save(); } });
+  lastSheet = S.sheet;
+  if (S.screen === 'help' && S.helpOpen && changed) { const el = document.getElementById('faq-' + S.helpOpen); if (el) el.scrollIntoView({ block: 'center' }); }
+  if (focusId) { const el = document.getElementById(focusId); focusId = null; if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
+  else if (S.sheet && S.sheet !== lastSheet) { const f = document.querySelector('#sheet button, #sheet input'); if (f) f.focus({ preventScroll: true }); }
+  else if (S.screen === 'setup' && S.setupStep === 1 && !S.user.name) { const f = document.getElementById('fname'); if (f) f.focus(); }
 }
+
+/* Uppdateringar medan man skriver, utan att rendera om (fokus behålls) */
+const setDis = (el, dis) => { if (!el) return; if (dis) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); };
+const LIVE = {
+  nameBtn: () => setDis(document.getElementById('setupNext'), !S.user.name.trim()),
+  personBtn: () => {
+    const b = document.getElementById('addPersonBtn'), ok = personFormValid();
+    if (!b) return;
+    b.style.background = ok ? 'var(--navy2)' : 'var(--soft)'; b.style.color = ok ? '#fff' : '#6A7A8E';
+    setDis(b, !ok);
+    if (S.setupMode !== 'edit' && !S.heirs.length) setDis(document.getElementById('setupNext'), !ok);
+    document.getElementById('addPersonLbl').textContent = S.draftName.trim() ? 'Spara ' + S.draftName.trim() + ' som närstående' : 'Spara person';
+    document.getElementById('personMissing').textContent = personMissing();
+  },
+  customBtn: () => setDis(document.getElementById('customBtn'), !(S.customName.trim() && S.customCat)),
+  help: () => {
+    const q = S.helpQ.trim().toLowerCase(); let any = false;
+    document.querySelectorAll('#faqList details').forEach((d) => { const hit = !q || d.dataset.text.includes(q); d.hidden = !hit; if (hit) any = true; if (q && hit) d.open = true; });
+    const none = document.getElementById('faqNone'); if (none) none.hidden = any;
+  }
+};
+document.addEventListener('input', (e) => {
+  const el = e.target, path = el.dataset && el.dataset.bind;
+  if (!path) return;
+  if (path === 'user.name') S.user.name = el.value;
+  else if (path.startsWith('asset.')) { const a = S.assets.find((x) => x.id === S.assetId); if (a) a[path.slice(6)] = el.value; }
+  else S[path] = el.value;
+  save();
+  if (el.dataset.live && LIVE[el.dataset.live]) LIVE[el.dataset.live]();
+});
+document.addEventListener('keydown', (e) => {
+  const el = e.target;
+  if (e.key === 'Enter' && el.dataset && el.dataset.enter && el.tagName === 'INPUT') { e.preventDefault(); A[el.dataset.enter](); return; }
+  if (e.key === 'Escape' && S.sheet) { A.sheetClose(); return; }
+  if (e.key === 'Tab' && S.sheet) {
+    const f = [...document.querySelectorAll('#sheet button, #sheet input')]; if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  if (S.screen === 'intro' && !S.sheet) { if (e.key === 'ArrowRight') A.introNext(); if (e.key === 'ArrowLeft') A.introPrev(); }
+});
 
 /* ====== Händelser ====== */
 const updCur = (patch) => set({ assets: S.assets.map((a) => a.id === S.assetId ? Object.assign({}, a, patch) : a) });
+let assetBefore = null;
+const goReview = (from) => set({ screen: 'review', reviewFrom: from, reviewAck: false, sheet: null, select: false, selected: [] });
 const A = {
-  go: (v) => set({ screen: v }),
   noop: () => {},
-  sheet: () => { S.sheet = true; S.sheetConfirm = false; render(); },
-  sheetClose: () => { S.sheet = false; S.sheetConfirm = false; render(); },
-  restartAsk: () => { S.sheet = true; S.sheetConfirm = true; render(); },
-  restartDo: () => { const keep = S.hideInstall; try { localStorage.removeItem(KEY); } catch (e) {} S = fresh(); S.hideInstall = keep; S.screen = 'intro'; S.introStep = 0; toast = ''; lastKey = ''; save(); render(); },
+  go: (v) => set({ screen: v, sheet: null, helpFrom: v === 'help' ? null : S.helpFrom, helpOpen: v === 'help' ? null : S.helpOpen }),
+  assets: (v) => set({ screen: 'assets', filter: v || 'alla' }),
+  filter: (v) => set({ filter: v }),
+  open: (v) => { assetBefore = snap(); set({ from: S.screen === 'asset' ? 'home' : S.screen, screen: 'asset', assetId: +v, sheet: null }); },
+  tab: (v) => set({ screen: 'heirs', tab: v === 'access' ? 'access' : 'people' }),
+  back: () => {
+    if (S.screen === 'add') return S.step > 1 ? set({ step: S.step - 1 }) : set({ screen: 'home' });
+    if (S.screen === 'setup') {
+      if (S.setupMode === 'edit') return set({ screen: S.editReturn || 'heirs', setupMode: 'onboard' });
+      return S.setupStep > 1 ? set({ setupStep: S.setupStep - 1 }) : set({ screen: 'intro', introStep: SLIDES.length - 1 });
+    }
+    if (S.screen === 'review') return set({ screen: S.reviewFrom || 'home' });
+    set({ screen: S.from || 'home' });
+  },
+  /* intro */
   introNext: () => set({ introStep: Math.min(S.introStep + 1, SLIDES.length - 1) }),
   introPrev: () => set({ introStep: Math.max(S.introStep - 1, 0) }),
-  introDone: () => set({ screen: 'setup', setupStep: 1, setupMode: 'onboard', afterSetup: 'home', introStep: 0 }),
-  introStart: () => set({ screen: 'setup', setupStep: 1, setupMode: 'onboard', afterSetup: 'add', introStep: 0 }),
+  introDone: () => S.onboarded ? set({ screen: 'home', introStep: 0 }) : set({ screen: 'setup', setupStep: 1, setupMode: 'onboard', afterSetup: 'home', introStep: 0 }),
+  introStart: () => S.onboarded ? set({ screen: 'home', introStep: 0 }) : set({ screen: 'setup', setupStep: 1, setupMode: 'onboard', afterSetup: 'add', introStep: 0 }),
+  introShow: () => set({ screen: 'intro', introStep: 0, sheet: null }),
+  /* om dig */
   setupNext: () => {
     const st = S.setupStep, edit = S.setupMode === 'edit';
-    if (st === 1) { if (!S.user.name.trim()) return; S.user.name = S.user.name.trim(); return set({ setupStep: 2 }); }
+    if (st === 1) { if (!S.user.name.trim()) return; S.user.name = S.user.name.trim(); return set({ setupStep: 2, justAdded: null }); }
     if (st === 2) {
-      if (edit) { if (!S.managerId && S.heirs.length) S.managerId = S.heirs[0].id; return set({ screen: S.from || 'heirs', from: S.from === 'asset' ? 'home' : S.from }); }
+      if (S.draftName.trim() && personFormValid()) A.addPerson(true);
+      if (edit) { if (!S.managerId && S.heirs.length) S.managerId = S.heirs[0].id; return set({ screen: S.editReturn || 'heirs', justAdded: null, setupMode: 'onboard' }); }
       if (!S.heirs.length) return;
       if (S.heirs.length === 1) { S.managerId = S.heirs[0].id; return A.finishSetup(); }
       return set({ setupStep: 3 });
     }
-    if (st === 3) { if (!S.managerId) return; if (edit) { showToast(manager().name + ' är nu din förvaltare'); return set({ screen: S.from || 'heirs', from: S.from === 'asset' ? 'home' : S.from }); } A.finishSetup(); }
+    if (st === 3) { if (!S.managerId) return; if (edit) { showToast(manager().name + ' är nu din förvaltare'); return set({ screen: S.editReturn || 'heirs', setupMode: 'onboard' }); } A.finishSetup(); }
   },
   setupSkipPeople: () => A.finishSetup(),
   finishSetup: () => {
-    showToast('Välkommen, ' + firstName() + '. Allt sparas bara på din telefon.', 3200);
-    const after = S.afterSetup;
-    set({ onboarded: true, setupMode: 'onboard', screen: after, step: 1, addCats: [], addPicks: [], addHeir: null });
+    showToast('Välkommen, ' + firstName() + '. Allt sparas bara på din telefon.', null, 3200);
+    set({ onboarded: true, setupMode: 'onboard', screen: S.afterSetup, step: 1, addCats: [], addPicks: [], addHeir: null, addEach: {}, addMode: 'one', justAdded: null });
   },
-  draftRel: (v) => set({ draftRel: v }),
-  addPerson: () => {
-    const name = S.draftName.trim();
-    if (!name || !S.draftRel) { showToast(name ? 'Välj en relation' : 'Skriv ett namn först'); return render(); }
-    const id = 'p' + Date.now().toString(36);
-    focusPname = true;
-    set({ heirs: S.heirs.concat([{ id, name, rel: S.draftRel, av: AV[S.heirs.length % AV.length] }]), draftName: '', draftRel: null });
+  draftRel: (v) => { focusId = v === 'Annan' ? 'prel' : null; set({ draftRel: v }); },
+  addPerson: (silent) => {
+    if (!personFormValid()) { showToast(personMissing() || 'Fyll i namn och relation'); return render(); }
+    const name = S.draftName.trim(), rel = S.draftRel === 'Annan' ? S.draftRelOther.trim() : S.draftRel;
+    const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    S.heirs = S.heirs.concat([{ id, name, rel, av: AV[S.heirs.length % AV.length] }]);
+    S.draftName = ''; S.draftRel = null; S.draftRelOther = ''; S.justAdded = id;
+    if (silent === true) return save();
+    showToast(name + ' har lagts till');
+    focusId = 'pname';
+    save(); render();
   },
-  removePerson: (v) => set({ heirs: S.heirs.filter((h) => h.id !== v), managerId: S.managerId === v ? null : S.managerId, assets: S.assets.map((a) => a.heir === v ? Object.assign({}, a, { heir: null }) : a) }),
+  removePerson: (v) => {
+    const before = snap(), h = heirOf(v);
+    showToast((h ? h.name : 'Personen') + ' togs bort', before);
+    set({ heirs: S.heirs.filter((x) => x.id !== v), managerId: S.managerId === v ? null : S.managerId, assets: S.assets.map((a) => a.heir === v ? Object.assign({}, a, { heir: null }) : a) });
+  },
   pickManager: (v) => set({ managerId: v }),
-  editPeople: () => set({ from: S.screen === 'asset' ? 'asset' : S.screen, screen: 'setup', setupStep: 2, setupMode: 'edit', draftName: '', draftRel: null }),
-  editManager: () => S.heirs.length ? set({ from: S.screen, screen: 'setup', setupStep: 3, setupMode: 'edit' }) : A.editPeople(),
-  demo: () => {
-    const heirs = S.heirs.length ? S.heirs : JSON.parse(JSON.stringify(DEMO_HEIRS));
-    const ids = heirs.map((h) => h.id);
-    const assets = JSON.parse(JSON.stringify(DEMO_ASSETS)).map((a, i) => a.heir ? Object.assign(a, { heir: ids.includes(a.heir) ? a.heir : ids[i % ids.length] }) : a);
-    showToast('Exempeldata är inlagd');
-    set({ heirs, assets, managerId: S.managerId || heirs[0].id, screen: 'home', sheet: false });
-  },
-  introShow: () => set({ screen: 'intro', introStep: 0, sheet: false }),
-  assets: (v) => set({ screen: 'assets', filter: v || 'alla' }),
-  filter: (v) => set({ filter: v }),
-  open: (v) => set({ from: S.screen === 'asset' || S.screen === 'setup' ? 'home' : S.screen, screen: 'asset', assetId: +v }),
-  access: () => set({ screen: 'heirs', tab: 'access' }),
-  tab: (v) => set({ screen: 'heirs', tab: v }),
-  back: () => {
-    if (S.screen === 'add') return S.step > 1 ? set({ step: S.step - 1 }) : set({ screen: 'home' });
-    if (S.screen === 'setup') {
-      if (S.setupMode === 'edit') return set({ screen: S.from || 'heirs', from: S.from === 'asset' ? 'home' : S.from });
-      return S.setupStep > 1 ? set({ setupStep: S.setupStep - 1 }) : set({ screen: 'intro', introStep: SLIDES.length - 1 });
-    }
-    set({ screen: S.from || 'home' });
-  },
+  editPeople: () => set({ editReturn: S.screen, screen: 'setup', setupStep: 2, setupMode: 'edit', draftName: '', draftRel: null, draftRelOther: '', justAdded: null, sheet: null }),
+  editManager: () => S.heirs.length ? set({ editReturn: S.screen, screen: 'setup', setupStep: 3, setupMode: 'edit' }) : A.editPeople(),
+  /* tillgång */
   connect: () => { const a = S.assets.find((x) => x.id === S.assetId); updCur({ connected: !a.connected }); },
   arv: () => updCur({ action: 'arv' }),
   radera: () => updCur({ action: 'radera', heir: null }),
   heir: (v) => updCur({ heir: v }),
-  wish: (v) => updCur({ wish: v }),
-  save: () => {
+  wish: (v) => { focusId = v === 'Annat' ? 'wishOther' : null; updCur({ wish: v }); },
+  saveAsset: () => {
     const a = S.assets.find((x) => x.id === S.assetId);
-    let msg = a.action === 'radera' ? a.name + ' raderas när planen aktiveras' : a.heir ? a.name + ' ärvs av ' + heirOf(a.heir).name : 'Sparat. Välj arvtagare när du är redo';
-    if (S.assets.every(isDone)) msg = 'Hela din plan är klar';
-    showToast(msg);
-    set({ screen: S.from || 'home' });
+    let msg = a.action === 'radera' ? a.name + ' raderas när planen aktiveras' : a.action === 'arv' && a.heir ? a.name + ' ärvs av ' + heirOf(a.heir).name : a.name + ' är sparad';
+    if (S.assets.every(isDone)) msg = 'Allt har ett beslut. Granska planen när du vill.';
+    showToast(msg, assetBefore);
+    assetBefore = null;
+    set({ screen: S.from === 'asset' ? 'home' : (S.from || 'home') });
   },
-  add: () => set({ screen: 'add', step: 1, addCats: [], addPicks: [], addHeir: null }),
-  addCat: (v) => set({ addCats: toggle(S.addCats, v), addPicks: S.addPicks.filter((k) => k.split('|')[0] !== v || !S.addCats.includes(v)) }),
+  info: (v) => set({ helpFrom: S.screen, screen: 'help', helpOpen: v, helpQ: '', sheet: null }),
+  helpBack: () => set({ screen: S.helpFrom || 'home', helpFrom: null, helpOpen: null }),
+  /* flerval */
+  selectMode: () => set({ select: !S.select, selected: [] }),
+  toggleSel: (v) => set({ selected: toggle(S.selected, +v) }),
+  selectCat: (v) => {
+    const ids = S.assets.filter((a) => a.cat === v).map((a) => a.id);
+    const allOn = ids.every((id) => S.selected.includes(id));
+    set({ selected: allOn ? S.selected.filter((id) => !ids.includes(id)) : [...new Set(S.selected.concat(ids))] });
+  },
+  bulkGive: (v) => {
+    const before = snap(), ids = S.selected, h = heirOf(v);
+    S.assets = S.assets.map((a) => ids.includes(a.id) ? Object.assign({}, a, { action: 'arv', heir: v }) : a);
+    showToast(ids.length + ' ' + plural(ids.length) + ' ges nu till ' + h.name, before);
+    goReview('assets');
+  },
+  bulkDelete: () => {
+    if (!S.selected.length) return;
+    const before = snap(), ids = S.selected;
+    S.assets = S.assets.map((a) => ids.includes(a.id) ? Object.assign({}, a, { action: 'radera', heir: null }) : a);
+    showToast(ids.length + ' ' + plural(ids.length) + ' markerade för radering', before);
+    goReview('assets');
+  },
+  giveMore: (v) => set({ sheet: 'giveMore', sheetArg: v, sheetSel: [] }),
+  sheetToggle: (v) => set({ sheetSel: toggle(S.sheetSel, +v) }),
+  giveMoreDo: () => {
+    if (!S.sheetSel.length) return;
+    const before = snap(), ids = S.sheetSel, h = heirOf(S.sheetArg);
+    S.assets = S.assets.map((a) => ids.includes(a.id) ? Object.assign({}, a, { action: 'arv', heir: h.id }) : a);
+    showToast(ids.length + ' ' + plural(ids.length) + ' ges nu till ' + h.name, before);
+    goReview('heirs');
+  },
+  customCat: (v) => set({ customCat: v }),
+  customSave: () => {
+    const name = S.customName.trim(); if (!name || !S.customCat) return;
+    const maxId = S.assets.reduce((m, a) => Math.max(m, a.id), 0);
+    showToast(name + ' har lagts till');
+    set({ assets: S.assets.concat([normAsset({ id: maxId + 1, name, cat: S.customCat })]), customName: '', customCat: null, sheet: null, filter: 'alla' });
+  },
+  /* minnesresan */
+  add: () => set({ screen: 'add', step: 1, addCats: [], addPicks: [], addHeir: null, addEach: {}, addMode: 'one', addOther: null, addOtherText: '', select: false, selected: [], reviewAck: false }),
+  addCat: (v) => set({ addCats: toggle(S.addCats, v), addPicks: S.addCats.includes(v) ? S.addPicks.filter((k) => k.split('|')[0] !== v) : S.addPicks }),
   addPick: (v) => set({ addPicks: toggle(S.addPicks, v) }),
+  addOther: (v) => { focusId = 'otherIn'; set({ addOther: v, addOtherText: '' }); },
+  addOtherSave: () => {
+    const name = S.addOtherText.trim(), cat = S.addOther;
+    if (!name) { S.addOther = null; return render(); }
+    const cs = Object.assign({}, S.customSug); cs[cat] = (cs[cat] || []).filter((n) => n !== name).concat([name]);
+    const k = cat + '|' + name;
+    set({ customSug: cs, addPicks: S.addPicks.includes(k) ? S.addPicks : S.addPicks.concat([k]), addOther: null, addOtherText: '' });
+  },
+  addMode: (v) => set({ addMode: v }),
   addHeir: (v) => set({ addHeir: v }),
+  addEach: (v) => { const [k, h] = v.split('§'); const e = Object.assign({}, S.addEach); if (h) e[k] = h; else delete e[k]; set({ addEach: e }); },
   next: () => {
     const st = S.step;
-    const ok = st === 1 ? S.addCats.length > 0 : st === 2 ? S.addPicks.length > 0 : st === 3 ? !!S.addHeir : true;
-    if (!ok) return;
-    if (st < 4) return set({ step: st + 1 });
-    const maxId = S.assets.reduce((m, a) => Math.max(m, a.id), 0);
-    const heir = S.addHeir && S.addHeir !== 'later' ? S.addHeir : null;
-    const added = S.addPicks.map((k, i) => { const [cat, name] = k.split('|'); return { id: maxId + i + 1, name, cat, connected: false, action: heir ? 'arv' : null, heir, wish: null, value: cat === 'finans' ? '[VÄRDE]' : null, note: '' }; });
-    showToast(added.length + ' ' + plural(added.length) + ' har lagts till i din plan', 3000);
-    set({ assets: S.assets.concat(added), screen: 'home', step: 1, addCats: [], addPicks: [], addHeir: null });
+    if (st === 1 && !S.addCats.length) return showToast('Välj minst en del'), render();
+    if (st === 2 && !S.addPicks.length) return showToast('Tryck på minst en tjänst, eller Annat…'), render();
+    if (st < 4) return set({ step: st + 1, addOther: null, reviewAck: false });
   },
-  soon: () => { showToast('Kommer i nästa version'); render(); },
-  reset: () => { if (!resetArmed) { resetArmed = true; showToast('Tryck igen för att återställa', 3000); setTimeout(() => { resetArmed = false; }, 3000); return render(); } resetArmed = false; const keep = S.hideInstall; S = fresh(); S.hideInstall = keep; S.screen = 'intro'; save(); render(); },
+  reviewEditNew: () => set({ step: 3 }),
+  reviewAck: () => set({ reviewAck: !S.reviewAck }),
+  review: (v) => goReview(v || S.screen),
+  confirmPlan: () => {
+    const list = S.screen === 'add' ? previewAssets() : S.assets;
+    if (list.some((a) => a.action === 'radera') && !S.reviewAck) return showToast('Bekräfta raderingen först'), render();
+    if (S.screen === 'add') {
+      const added = addedFromPicks().map((a) => { delete a.isNew; return a; });
+      S.assets = S.assets.concat(added);
+      S.step = 1; S.addCats = []; S.addPicks = []; S.addHeir = null; S.addEach = {}; S.addMode = 'one';
+      showToast('Din plan är sparad, med ' + added.length + ' nya ' + plural(added.length) + '. Du kan alltid ändra.', null, 3600);
+    } else showToast('Din plan är sparad. Du kan alltid ändra.', null, 3200);
+    set({ reviewedAt: today(), screen: 'home', reviewAck: false });
+  },
+  /* ark och meny */
+  sheet: (v) => { if (v === 'giveTo' && !S.selected.length) return; set({ sheet: v || 'menu' }); },
+  sheetClose: () => set({ sheet: null }),
+  restartAsk: () => set({ sheet: 'restart' }),
+  restartDo: () => { const keep = S.hideInstall; try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) {} S = fresh(); S.hideInstall = keep; S.screen = 'intro'; toast = null; lastKey = ''; save(); render(); },
+  undo: () => {
+    if (!toast || !toast.undo) return;
+    const u = toast.undo; toast = null; clearTimeout(toastTimer);
+    showToast('Ändringen är ångrad');
+    set({ assets: u.assets, heirs: u.heirs, managerId: u.managerId });
+  },
+  demo: () => {
+    const heirs = S.heirs.length ? S.heirs : clone(DEMO_HEIRS);
+    const ids = heirs.map((h) => h.id);
+    const assets = clone(DEMO_ASSETS).map((a, i) => normAsset(a.heir ? Object.assign(a, { heir: ids.includes(a.heir) ? a.heir : ids[i % ids.length] }) : a));
+    showToast('Exempeldata är inlagd');
+    set({ heirs, assets, managerId: S.managerId || heirs[0].id, screen: 'home', sheet: null, customSug: { ovrigt: ['Egen hemsida'] } });
+  },
   hideInstall: () => set({ hideInstall: true }),
   install: async () => { if (!installEvent) return; installEvent.prompt(); try { await installEvent.userChoice; } catch (e) {} installEvent = null; render(); }
 };
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-a]');
   if (!el || !A[el.dataset.a]) return;
+  if (el.getAttribute('aria-disabled') === 'true' && !['setupNext', 'addPerson', 'next', 'confirmPlan'].includes(el.dataset.a)) return;
+  if (el.getAttribute('aria-disabled') === 'true' && el.dataset.a === 'setupNext') { if (S.setupStep === 1) showToast('Skriv ditt namn först'); else if (S.setupStep === 2) showToast('Spara minst en person, eller tryck på Gör det senare'); else showToast('Välj en förvaltare'); render(); return; }
   A[el.dataset.a](el.dataset.v);
 });
 let tx = null, ty = null;
@@ -685,10 +1016,10 @@ document.addEventListener('touchend', (e) => {
   const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) A[dx < 0 ? 'introNext' : 'introPrev']();
 }, { passive: true });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.sheet) return A.sheetClose(); if (S.screen !== 'intro') return; if (e.key === 'ArrowRight') A.introNext(); if (e.key === 'ArrowLeft') A.introPrev(); });
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; render(); });
 window.addEventListener('appinstalled', () => { installEvent = null; set({ hideInstall: true }); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+save();
 render();
 </script>
 </body>
